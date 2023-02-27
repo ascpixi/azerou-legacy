@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Collections;
 using System.Collections.Generic;
 using Internal.Runtime.CompilerHelpers;
+using System.Threading;
 
 namespace System.Collections.Concurrent
 {
@@ -73,10 +74,14 @@ namespace System.Collections.Concurrent
         where K : IEquatable<K>
         where V : class
     {
+        private volatile Container _container;
+        private readonly object _syncRoot;
+
         protected ConcurrentUnifierW()
         {
             //_lock = new Lock();
             _container = new Container(this);
+            _syncRoot = new object();
         }
 
         //
@@ -115,7 +120,7 @@ namespace System.Collections.Concurrent
                 return null;
             }
 
-            using (LockHolder.Hold(_lock)) {
+            lock(_syncRoot) {
                 V? heyIWasHereFirst;
                 if (_container.TryGetValue(key, hashCode, out heyIWasHereFirst))
                     return heyIWasHereFirst;
@@ -127,9 +132,6 @@ namespace System.Collections.Concurrent
         }
 
         protected abstract V Factory(K key);
-
-        private volatile Container _container;
-        private readonly Lock _lock;
 
         private sealed class Container
         {

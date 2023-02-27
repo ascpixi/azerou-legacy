@@ -124,7 +124,7 @@ namespace System.Threading
 
                 ourTurnToAlloc = true;
 
-                // Now, wait! What it just so happened that two threads have noticed
+                // Now, wait! What if it just so happened that two threads have noticed
                 // that there is no lock available, and they both fell into this alloc
                 // portion of the code? This would result in two locks for the same object.
                 // We don't want to do that, so, first, re-check that the thread we were
