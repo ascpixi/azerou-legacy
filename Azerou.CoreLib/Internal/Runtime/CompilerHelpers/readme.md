@@ -1,0 +1,2 @@
+# Internal.Runtime.CompilerHelpers
+The AOT compiler will use the method defined in these classes. The names of the methods the compiler will use can be found [here](https://github.com/dotnet/corert/blob/master/src/ILCompiler.Compiler/src/Compiler/JitHelper.cs#L23)

@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net7.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+	<PropertyGroup>
+		<NoStdLib>true</NoStdLib> <!-- Don't include the standard C# library -->
+		<NativeLib>Shared</NativeLib>
+		<NoConfig>true</NoConfig> <!-- https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/miscellaneous#noconfig -->
+		<RuntimeMetadataVersion>v4.0.30319</RuntimeMetadataVersion>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+		<DefineConstants>$(DefineConstants);BINARY_FORMAT_PE;ARCH_AMD64</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<LinkerArg Include="/map" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<IlcSystemModule>Azerou.Bootloader</IlcSystemModule>
+		<PublishAot>true</PublishAot>
+		
+		<!-- Specify that this is an EFI application -->
+		<EntryPointSymbol>EfiMain</EntryPointSymbol>
+		<LinkerSubsystem>EFI_APPLICATION</LinkerSubsystem>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	</PropertyGroup>
+
+	<!-- The project file pretends this is .NET, but it's not .NET. Remove all assembly references the .NET SDK added. -->
+	<Target Name="CustomizeReferences" BeforeTargets="BeforeCompile" AfterTargets="FindReferenceAssembliesForReferences">
+		<ItemGroup>
+			<ReferencePathWithRefAssemblies Remove="@(ReferencePathWithRefAssemblies)" />
+			<ReferencePath Remove="@(ReferencePath)" />
+		</ItemGroup>
+	</Target>
+
+	<!-- The AOT compiler would want to mirror these as AppContext switches. Prevent that. -->
+	<Target Name="RemoveHostConfigurationOptions" BeforeTargets="WriteIlcRspFileForCompilation" DependsOnTargets="PrepareForILLink">
+		<ItemGroup>
+			<RuntimeHostConfigurationOption Remove="@(RuntimeHostConfigurationOption)" />
+		</ItemGroup>
+	</Target>
+	<Import Project="..\Azerou.CoreLib\Azerou.CoreLib.projitems" Label="Shared" />
+	<Import Project="..\Azerou.Common\Azerou.Common.projitems" Label="Shared" />
+	<ItemGroup>
+	  <None Remove="readme.md" />
+	</ItemGroup>
+
+</Project>

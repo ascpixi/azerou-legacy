@@ -1,0 +1,2 @@
+# Azerou.CoreLib - `System.Runtime.NAOT`
+All classes in this namespace are not present in the default NativeAOT C# runtime. These are implementations of various NativeAOT objects, that are normally used internally within the C++ portion of the runtime; these objects are mainly used in situations, where accessing and performing actions on internal NativeAOT data is necessary. The most prominent example of this in Azerou is exception handling, as the NativeAOT StackFrameIterator implementation is not compatible with our environment, and needs to be re-implemented.

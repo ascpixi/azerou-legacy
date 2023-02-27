@@ -1,0 +1,2 @@
+# Azerou Kernel
+This solution contains the main Azerou kernel, which serves most of the functionality of the operating system. The entry point of the project, `Kernel.EntryMain`, is called setting up the basic system environment by the bootloader and exiting EFI boot services.

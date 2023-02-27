@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Azerou": {
+      "commandName": "Project",
+      "commandLineArgs": "--null-assign-barrier-name Azerou.ILWeaving.MemoryManagerTest.NullBarrier -i Azerou.ILWeaving.dll -o Azerou.ILWeaving.Weaved.dll"
+    }
+  }
+}

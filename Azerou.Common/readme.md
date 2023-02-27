@@ -1,0 +1,2 @@
+# Azerou Common Shared Library
+This C# shared project contains classes that are frequently used by multiple projects. They are portable, and mostly define support for entities with open specifications, that are not intrinsic to any one project.

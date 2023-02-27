@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Azerou Debugger": {
+      "commandName": "Executable",
+      "executablePath": "dotnet",
+      "commandLineArgs": "msbuild -p:ShouldDebugAfterBuild=true Azerou.sln",
+      "workingDirectory": "..",
+      "remoteDebugEnabled": false
+    }
+  }
+}

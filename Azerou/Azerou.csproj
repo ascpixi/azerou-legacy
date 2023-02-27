@@ -1,0 +1,239 @@
+﻿<!-- The Azerou C# project file. Please avoid modifying this file from IDE GUIs. -->
+<Project Sdk="Microsoft.NET.Sdk" DefaultTargets="AzerouBuildStart">
+
+	<!-- Azerou kernel compilation options -->
+	<PropertyGroup>
+		<!-- The ARC (Automatic Reference Counting) memory backend to use,
+			 as specified by Concurrent Deferred Reference Counting with Constant-Time Overhead,
+			 Daniel Anderson, Guy E. Blelloch, Yuanhao Wei.
+			 
+			 The following options are valid:
+				HAZARD_POINTERS	  (medium throughput, low memory usage)
+				EBR				  (Epoch-based reclamation: high throughput, high memory usage)
+				IBR				  (Interval-based reclamation: moderate-high throughput, moderate-high memory usage)
+				HYALINE			  (high throughput, moderate-high memory usage)
+		-->
+		<ArcMemoryBackend>HAZARD_POINTERS</ArcMemoryBackend>
+		
+		<!-- The name of the memory barrier to call in the case of null value assignments. -->
+		<NullAssignBarrierName>Azerou.Memory.MemoryManager.AssignNull</NullAssignBarrierName>
+	</PropertyGroup>
+	
+    <PropertyGroup>
+        <TargetFramework>net7.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <OutputType>Library</OutputType>
+		<LangVersion>latest</LangVersion>
+		<EnableDefaultItems>true</EnableDefaultItems>
+		<Platform>x64</Platform>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<Optimize Condition="'$(Configuration)'=='Release'">true</Optimize>
+		<DefineConstants>$(DefineConstants);BINARY_FORMAT_PE;ARCH_AMD64;GC_IMPLEMENTED;ARC_SMR_$(ArcMemoryBackend)</DefineConstants>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<NoStdLib>true</NoStdLib>  <!-- Don't include the standard C# library --> 
+		<NoConfig>true</NoConfig>  <!-- https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/miscellaneous#noconfig --> 
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+		<RuntimeMetadataVersion>v4.0.30319</RuntimeMetadataVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Remove="readme.md" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Tell C# to use the AOT compiler -->
+		<PackageReference Include="Microsoft.DotNet.ILCompiler" Version="7.0.3" />
+	</ItemGroup>
+
+	<!-- https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/BuildIntegration/Microsoft.NETCore.Native.targets#L211 -->
+	
+	<PropertyGroup>
+		 <!-- https://github.com/dotnet/corert/blob/master/Documentation/using-corert/troubleshooting-corert.md --> 
+		<IlcGenerateDgmlFile>true</IlcGenerateDgmlFile> <!-- https://github.com/dotnet/runtime/tree/main/src/coreclr/tools/aot/WhyDgml -->
+		<IlcGenerateMapFile>true</IlcGenerateMapFile>
+		<IlcOptimizationPreference Condition="'$(Configuration)'=='Release'">Speed</IlcOptimizationPreference>
+		<IlcDisableReflection>true</IlcDisableReflection>
+		
+		 <!-- Name of the module which contains basic classes. When specified, disable automatic
+		      referencing of the System.Private.CoreLib and other libraries.
+			  See https://github.com/MichalStrehovsky/zerosharp for example of usage -->
+		<IlcSystemModule>Azerou</IlcSystemModule>
+	
+		 <!-- NativeLib specifies what type of library this is. Shared means a .dll/.so, static means a .lib/.a --> 
+		<NativeLib>Shared</NativeLib>
+	</PropertyGroup>
+	
+	<ItemGroup>
+		<LinkerArg Include="/entry:kernel_main /fixed /base:0xFFFFFF8000000000 /filealign:0x1000 /map" />
+	</ItemGroup>
+	
+	<!-- Include the Azerou.NativeLib library. This library is required for C# to be able to interface with
+	     x86-intrinsic features, such as I/O ports. -->
+	<ItemGroup>
+		<NativeLibrary Include="$(MSBuildStartupDirectory)\lib\Azerou.NativeLib.lib" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<BuildEnv>$(ProjectDir)..\buildenv</BuildEnv>
+		<RunEnv>$(BuildEnv)\run</RunEnv>
+		<BuildDir>$(ProjectDir)..\bin</BuildDir>
+	</PropertyGroup>
+
+	<!-- The main MSBuild target for the Azerou kernel. -->
+	<Target Name="AzerouBuildStart">
+		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
+		<Message Text="[azerou:AzerouBuildStart] Build started." Importance="high"></Message>
+		<!--<CallTarget Targets="BuildAzerou"></CallTarget>-->
+		<CallTarget Targets="StartDebug" Condition="$(ShouldDebugAfterBuild) == 'true'"></CallTarget>
+	</Target>
+
+	<!-- Builds the whole Azerou solution. -->
+	<Target Name="BuildAzerou">
+		<Message Importance="high" Text="[azerou:BuildAzerou] Building all projects..."></Message>
+		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
+		<Exec Command="dotnet publish -r win-x64 -c $(Configuration)"></Exec>
+		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
+		<Message Importance="high" Text="[azerou:BuildAzerou] Creating the ISO..."></Message>
+		<CallTarget Targets="CreateISO"></CallTarget>
+	</Target>
+
+	<!-- Builds the project, and then launches QEMU to debug the OS. -->
+	<!-- Used with the "Azerou Debugger" launch profile. -->
+	<Target Name="StartDebug">
+		<CallTarget Targets="GetPrerequisites"></CallTarget>
+		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
+		<Message Text="[azerou:StartDebug] Running executable..." Importance="high"></Message>
+	</Target>
+
+	<!-- Creates a bootable ISO with the EFI bootloader and the OS files. -->
+	<Target Name="CreateISO">
+		<Exec Command="mkdir bin\iso 2&gt;nul" ContinueOnError="true"></Exec>
+		<Exec Command="fsutil file createnew fat.img 1474560" WorkingDirectory=".\bin\"></Exec>
+		<Exec Command="&quot;$(BuildEnv)\mtools\mformat&quot; -i fat.img -f 1440 ::"></Exec>
+		<Exec Command="&quot;$(BuildEnv)\mtools\mmd&quot; -i fat.img ::/EFI"></Exec>
+		<Exec Command="&quot;$(BuildEnv)\mtools\mmd&quot; -i fat.img ::/EFI/BOOT"></Exec>
+		
+		<!-- TODO: find out where NAOT drops our EFI file and point this to that -->
+		<Exec Command="&quot;$(BuildEnv)\mtools\mcopy&quot; -i fat.img BOOTX64.EFI ::/EFI/BOOT"></Exec>
+	</Target>
+
+	<!-- Downloads external tools that are required to build Azerou. -->
+	<Target Name="GetPrerequisites">
+		<!-- Create build folder structure -->
+		<MakeDir Directories="$(BuildDir)" Condition="!Exists('$(BuildDir)')" />
+		<MakeDir Directories="$(BuildEnv)" Condition="!Exists('$(BuildEnv)')" />
+		<MakeDir Directories="$(BuildEnv)\work" Condition="!Exists('$(BuildEnv)\work')" />
+		<MakeDir Directories="$(BuildEnv)\work\buildtools" Condition="!Exists('$(BuildEnv)\work\buildtools')" />
+
+		<CallTarget Targets="GetBuildPrerequisites"></CallTarget>
+		<CallTarget Condition="$(ShouldDebugAfterBuild) == 'true'" Targets="GetRunPrerequisites" />
+	</Target>
+
+	<!-- Downloads external tools that are required to build Azerou. -->
+	<Target Name="GetBuildPrerequisites">
+		<CallTarget Targets="DownloadMtools" Condition="!Exists('$(BuildEnv)\mtools')"></CallTarget>
+	</Target>
+	
+	<Target Name="DownloadMtools">
+		<Message Text="──────────────────────────────────────────────────────────" Importance="high"></Message>
+		<Message Text="[azerou:DownloadMtools] GNU Mtools not found. Downloading to '..\buildenv\mtools'." Importance="high"></Message>
+		
+		<DownloadFile SourceUrl="https://github.com/foone/mtools_win32/releases/download/4.0.23/mtools-4.0.23-win32.zip" DestinationFolder="$(BuildEnv)\work\" DestinationFileName="mtools.zip" />
+	
+		<Unzip SourceFiles="$(BuildEnv)\work\mtools.zip" DestinationFolder="$(BuildEnv)\mtools" />
+		
+		<Delete Files="$(BuildEnv)\work\mtools.zip" />
+	</Target>
+	
+	<!-- Downloads external tools that are required to run and debug Azerou after building. -->
+	<Target Name="GetRunPrerequisites">
+		<CallTarget Targets="DownloadAndSetupOVMF" Condition="!Exists('$(BuildEnv)\ovmf')"></CallTarget>
+		
+		<!-- Check if QEMU is on the system PATH -->
+		<Exec Command="qemu-system-x86_64.exe --version &gt; nul" IgnoreExitCode="True">
+			<Output TaskParameter="ExitCode" PropertyName="QemuExitCode" />
+		</Exec>
+
+		<Error Condition="'$(QemuExitCode)' != '0'" Text="QEMU is not installed. Please install it and add it to the system PATH in order to run Azerou."></Error>
+	</Target>
+	
+	<!-- Downloads OVMF, which is required for full QEMU UEFI emulation. -->
+	<Target Name="DownloadAndSetupOVMF">
+		<Message Text="──────────────────────────────────────────────────────────" Importance="high"></Message>
+		<Message Text="[azerou:DownloadAndSetupOVMF] QEMU OVMF not found. Downloading to '..\buildenv\ovmf'." Importance="high"></Message>
+
+		<!-- Download 7zr and CPIO (+ dependencies) -->
+		<DownloadFile SourceUrl="https://www.7-zip.org/a/7zr.exe" Condition="!(Exists('$(BuildEnv)\work\buildtools\7zr.exe'))" DestinationFolder="$(BuildEnv)\work\buildtools\" DestinationFileName="7zr.exe" />
+
+		<CallTarget Targets="DownloadCPIO" Condition="!(Exists('$(BuildEnv)\work\buildtools\cpio.exe'))" />
+
+		<!-- Download the RPM of a ready OVMF build, which holds a CPIO archive -->
+		<Message Importance="high" Text="[azerou:DownloadAndSetupOVMF] Downloading EDK2 build from CI..."></Message>
+		<DownloadFile SourceUrl="https://www.kraxel.org/repos/jenkins/edk2/edk2.git-ovmf-x64-0-20220719.209.gf0064ac3af.EOL.no.nore.updates.noarch.rpm" DestinationFolder="$(BuildEnv)\work\" DestinationFileName="ovmf.rpm" />
+		
+		<!-- Extract the CPIO archive from the RPM -->
+		<Message Importance="high" Text="[azerou:DownloadAndSetupOVMF] Extracting OVMF EDK2 RPM..."></Message>
+		<Exec WorkingDirectory="$(BuildEnv)\work" Command=".\buildtools\7zr.exe x ovmf.rpm -bb0"></Exec>
+
+		<!-- Extract the contents of the CPIO archive; will create a "usr" directory -->
+		<Message Importance="high" Text="[azerou:DownloadAndSetupOVMF] Extracting CPIO contents. 'Function not implemented' messages can be safely ignored. See https://sourceforge.net/p/gnuwin32/discussion/74807/thread/d9edae4d"></Message>
+		<Exec WorkingDirectory="$(BuildEnv)\work" Command=".\buildtools\cpio.exe --extract -F ovmf -d --quiet" />
+	
+		<Delete Files="$(BuildEnv)\work\ovmf.rpm" />
+		<Delete Files="$(BuildEnv)\work\ovmf" />
+
+		<Exec Command="move &quot;$(BuildEnv)\work\usr\share\edk2.git\ovmf-x64&quot; &quot;$(BuildEnv)\ovmf&quot;"></Exec>
+		<Exec Command="rmdir /s /q &quot;$(BuildEnv)\work\usr&quot;"></Exec>
+		
+		<!--<RemoveDir Directories="$(ProjectDir)..\bin\work\usr"></RemoveDir>-->
+	</Target>
+
+	<Target Name="DownloadCPIO">
+		<DownloadFile SourceUrl="https://netix.dl.sourceforge.net/project/gnuwin32/cpio/2.6-2/cpio-2.6-2-bin.zip" DestinationFolder="$(BuildEnv)\work\buildtools\" DestinationFileName="cpio.zip" />
+
+		<DownloadFile SourceUrl="https://kumisystems.dl.sourceforge.net/project/gnuwin32/cpio/2.6-2/cpio-2.6-2-dep.zip" DestinationFolder="$(BuildEnv)\work\buildtools\" DestinationFileName="cpio_dep.zip" />
+
+		<!-- Unzip CPIO archives -->
+		<Unzip SourceFiles="$(BuildEnv)\work\buildtools\cpio.zip" DestinationFolder="$(BuildEnv)\work\buildtools\_cpio" />
+
+		<Unzip SourceFiles="$(BuildEnv)\work\buildtools\cpio_dep.zip" DestinationFolder="$(BuildEnv)\work\buildtools\_cpio_dep" />
+
+		<!-- GnuWin32 CPIO stores its dependencies in a seperate archive -->
+		<ItemGroup>
+			<CpioDependencies Include="$(BuildEnv)\work\buildtools\_cpio_dep\bin\*.dll" />
+		</ItemGroup>
+
+		<!-- buildtools/_cpio_dep/bin/*.dll -> buildtools/*.dll -->
+		<Move SourceFiles="@(CpioDependencies)" DestinationFolder="$(BuildEnv)\work\buildtools" />
+
+		<!-- buildtools/_cpio/bin/cpio.exe -> buildtools/cpio.exe -->
+		<Move SourceFiles="$(BuildEnv)\work\buildtools\_cpio\bin\cpio.exe" DestinationFiles="$(BuildEnv)\work\buildtools\cpio.exe" />
+
+		<!-- Remove the temporary files/directories -->
+		<RemoveDir Directories="$(BuildEnv)\work\buildtools\_cpio" />
+		<RemoveDir Directories="$(BuildEnv)\work\buildtools\_cpio_dep" />
+
+		<Delete Files="$(BuildEnv)\work\buildtools\cpio.zip" />
+		<Delete Files="$(BuildEnv)\work\buildtools\cpio_dep.zip" />
+	</Target>
+	
+	<Target Name="CustomizeReferences" BeforeTargets="BeforeCompile" AfterTargets="FindReferenceAssembliesForReferences">
+		<ItemGroup>
+			<ReferencePathWithRefAssemblies Remove="@(ReferencePathWithRefAssemblies)" />
+			<ReferencePath Remove="@(ReferencePath)" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="WeaveIL" AfterTargets="Compile">
+		<Exec Command="$(ProjectDir)..\Azerou.ILWeaving\bin\Release\net7.0\Azerou.ILWeaving --null-assign-barrier $(NullAssignBarrierName) -i $(OutputPath)/Azerou.dll -o -i $(OutputPath)/Azerou.dll" />
+	</Target>
+	
+	<Import Project="..\Azerou.CoreLib\Azerou.CoreLib.projitems" Label="Shared" />
+	
+	<Import Project="..\Azerou.Common\Azerou.Common.projitems" Label="Shared" />
+</Project>
+

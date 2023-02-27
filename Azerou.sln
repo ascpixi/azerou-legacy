@@ -1,0 +1,99 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32602.215
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Azerou", "Azerou\Azerou.csproj", "{56A8591A-A548-4DFC-B15C-3563AF7B9829}"
+	ProjectSection(ProjectDependencies) = postProject
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D} = {22A37584-E39C-4110-A64D-1C8F144B1E8D}
+		{6233554E-067F-47D8-A68E-87FC44192EC3} = {6233554E-067F-47D8-A68E-87FC44192EC3}
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0} = {F896E862-C6E3-4E38-94A5-EE589B59E1C0}
+	EndProjectSection
+EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Azerou.CoreLib", "Azerou.CoreLib\Azerou.CoreLib.shproj", "{3570CD58-55D2-4C7D-B534-BA9AA6EA3857}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Azerou.NativeLib", "Azerou.NativeLib\Azerou.NativeLib.vcxproj", "{F896E862-C6E3-4E38-94A5-EE589B59E1C0}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Azerou.Bootloader", "Azerou.Bootloader\Azerou.Bootloader.csproj", "{22A37584-E39C-4110-A64D-1C8F144B1E8D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0} = {F896E862-C6E3-4E38-94A5-EE589B59E1C0}
+	EndProjectSection
+EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Azerou.Common", "Azerou.Common\Azerou.Common.shproj", "{C6725962-AC27-4AA7-9219-1AD6761299E2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Azerou.ILWeaving", "Azerou.ILWeaving\Azerou.ILWeaving.csproj", "{6233554E-067F-47D8-A68E-87FC44192EC3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Debug|x64.Build.0 = Debug|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Debug|x86.Build.0 = Debug|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Release|Any CPU.Build.0 = Release|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Release|x64.ActiveCfg = Release|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Release|x64.Build.0 = Release|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Release|x86.ActiveCfg = Release|Any CPU
+		{56A8591A-A548-4DFC-B15C-3563AF7B9829}.Release|x86.Build.0 = Release|Any CPU
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Debug|Any CPU.Build.0 = Debug|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Debug|x64.ActiveCfg = Debug|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Debug|x64.Build.0 = Debug|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Debug|x86.ActiveCfg = Debug|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Debug|x86.Build.0 = Debug|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Release|Any CPU.ActiveCfg = Release|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Release|Any CPU.Build.0 = Release|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Release|x64.ActiveCfg = Release|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Release|x64.Build.0 = Release|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Release|x86.ActiveCfg = Release|x64
+		{F896E862-C6E3-4E38-94A5-EE589B59E1C0}.Release|x86.Build.0 = Release|x64
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Debug|x64.Build.0 = Debug|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Debug|x86.Build.0 = Debug|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Release|x64.ActiveCfg = Release|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Release|x64.Build.0 = Release|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Release|x86.ActiveCfg = Release|Any CPU
+		{22A37584-E39C-4110-A64D-1C8F144B1E8D}.Release|x86.Build.0 = Release|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Debug|x64.Build.0 = Debug|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Debug|x86.Build.0 = Debug|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|x64.ActiveCfg = Release|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|x64.Build.0 = Release|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|x86.ActiveCfg = Release|Any CPU
+		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|x86.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {63E14405-110B-476E-9A93-D5507CB7ABB9}
+	EndGlobalSection
+	GlobalSection(SharedMSBuildProjectFiles) = preSolution
+		Azerou.Common\Azerou.Common.projitems*{22a37584-e39c-4110-a64d-1c8f144b1e8d}*SharedItemsImports = 5
+		Azerou.CoreLib\Azerou.CoreLib.projitems*{22a37584-e39c-4110-a64d-1c8f144b1e8d}*SharedItemsImports = 5
+		Azerou.CoreLib\Azerou.CoreLib.projitems*{3570cd58-55d2-4c7d-b534-ba9aa6ea3857}*SharedItemsImports = 13
+		Azerou.Common\Azerou.Common.projitems*{56a8591a-a548-4dfc-b15c-3563af7b9829}*SharedItemsImports = 5
+		Azerou.CoreLib\Azerou.CoreLib.projitems*{56a8591a-a548-4dfc-b15c-3563af7b9829}*SharedItemsImports = 5
+		Azerou.Common\Azerou.Common.projitems*{c6725962-ac27-4aa7-9219-1ad6761299e2}*SharedItemsImports = 13
+	EndGlobalSection
+EndGlobal
