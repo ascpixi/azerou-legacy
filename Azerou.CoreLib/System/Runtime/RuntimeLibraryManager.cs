@@ -140,8 +140,8 @@ namespace System.Runtime
             if (frozenObjectSection != IntPtr.Zero) {
                 //Debug.Assert(length % IntPtr.Size == 0);
                 InitializeModuleFrozenObjectSegment(frozenObjectSection, length);
-#endif
             }
+#endif
         }
 
 #if GC_IMPLEMENTED
