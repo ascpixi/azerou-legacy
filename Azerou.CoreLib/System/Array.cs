@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Internal.Runtime;
 using Internal.Runtime.CompilerHelpers;
-using Internal.Runtime.CompilerServices;
 
 namespace System
 {
@@ -17,18 +16,28 @@ namespace System
     {
         internal int _numComponents;
 
+        /// <summary>
+        /// Gets the maximum number of elements that may be contained in an array.
+        /// </summary>
         public const int MaxLength = 0x7FFFFFC7;
 
+        /// <summary>
+        /// Gets the total number of elements in all the dimensions of the <see cref="Array"/>.
+        /// </summary>
         public int Length => checked((int)Unsafe.As<RawArrayData>(this).Length);
 
         // This ctor exists solely to prevent C# from generating a protected .ctor that violates the surface area.
         private protected Array() { }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private ref int GetRawMultiDimArrayBounds()
+#if !GC_IMPLEMENTED
+        public override void Dispose()
         {
-            return ref Unsafe.AddByteOffset(ref _numComponents, (nuint)sizeof(void*));
+            if(Length != 0) {
+                // Avoid deallocating empty arrays when in a non-GC environment
+                base.Dispose();
+            }
         }
+#endif
 
         // This is the classlib-provided "get array MethodTable" function that will be invoked whenever the runtime
         // needs to know the base type of an array.
@@ -39,21 +48,10 @@ namespace System
             return EETypePtr.EETypePtrOf<Array>().Pointer;
         }
 
-
         private static class EmptyArray<T>
         {
-#if GC_IMPLEMENTED
             internal static readonly T[] Value = new T[0];
-#else
-            private sealed class UndisposableEmptyArray : Array<T>
-            {
-                public override void Dispose() { }
-            }
-
-            // We're using a custom T[] implementation, as we don't want anything to free a global empty array.
-            internal static readonly T[] Value = Unsafe.As<T[]>(new UndisposableEmptyArray());
-#endif
-            }
+        }
 
         /// <summary>
         /// Returns an empty array.
@@ -165,7 +163,7 @@ namespace System
                 destinationArray[destinationIndex + i] = sourceArray[sourceIndex + i];
             }
         }
-#endregion
+        #endregion
     }
 
     public class Array<T> : Array {
@@ -284,7 +282,7 @@ namespace System
 
             return -1;
         }
-#endregion
+        #endregion
 
         #region Method Group: Reverse
         /// <summary>
