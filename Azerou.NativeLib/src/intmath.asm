@@ -1,4 +1,4 @@
-﻿; intmath.asm - optimized integer operations
+; intmath.asm - optimized integer operations
 ; Arguments are stored in RCX, RDX, etc...
 
 _TEXT SEGMENT

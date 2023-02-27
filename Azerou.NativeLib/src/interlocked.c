@@ -1,6 +1,5 @@
 #include<stdint.h>
 #include<intrin.h>
-#include<winbase.h>
 
 // Used by System.Threading.Interlocked.CompareExchange
 int32_t Interlocked_CompareExchange32(volatile int32_t* location, int32_t value, int32_t comparand) {
@@ -58,5 +57,5 @@ int32_t Interlocked_FetchAdd32(volatile int32_t* dest, int32_t add) {
 }
 
 int64_t Interlocked_FetchAdd64(volatile int64_t* dest, int64_t add) {
-	return _InterlockedExchangeAdd(dest, add);
+	return _InterlockedExchangeAdd64(dest, add);
 }
