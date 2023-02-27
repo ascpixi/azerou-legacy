@@ -6,6 +6,9 @@ using Internal.Runtime.CompilerHelpers;
 
 namespace System
 {
+    /// <summary>
+    /// Provides methods for creating, manipulating, searching, and sorting arrays, thereby serving as the base class for all arrays in the common language runtime.
+    /// </summary>
     // In Azerou, the non-generic implementation of Array is kept to a minimum.
     // The referencing of the Array class, in a non-static context, is discouraged, and
     // the generic, Array<T> version, should be used instead.
@@ -317,7 +320,7 @@ namespace System
 
             return reversedArray;
         }
-#endregion
+        #endregion
 
         #region Method Group: Contains
         /// <summary>
@@ -350,7 +353,7 @@ namespace System
 
             return false;
         }
-#endregion
+        #endregion
 
         #region Method Group: Count/Any
         /// <summary>
@@ -386,7 +389,7 @@ namespace System
 
             return false;
         }
-#endregion
+        #endregion
 
         #region Method Group: Sorting
         /// <summary>
@@ -437,7 +440,7 @@ namespace System
 
             return i + 1;
         }
-#endregion
+        #endregion
 
         /// <summary>
         /// Transforms the elements in the <see cref="Array{T}"/> by applying a specified transformation function over each element.
