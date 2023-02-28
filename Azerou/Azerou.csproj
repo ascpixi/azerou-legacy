@@ -28,6 +28,7 @@
 		<EnableDefaultItems>true</EnableDefaultItems>
 		<Platform>x64</Platform>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<PublishAot>true</PublishAot> <!-- Specify that this project is compiled ahead-of-time (no JIT) -->
 		<Optimize Condition="'$(Configuration)'=='Release'">true</Optimize>
 		<DefineConstants>$(DefineConstants);BINARY_FORMAT_PE;ARCH_AMD64;GC_IMPLEMENTED;ARC_SMR_$(ArcMemoryBackend)</DefineConstants>
 	</PropertyGroup>
@@ -39,15 +40,6 @@
 		<GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
 		<RuntimeMetadataVersion>v4.0.30319</RuntimeMetadataVersion>
 	</PropertyGroup>
-
-	<ItemGroup>
-	  <None Remove="readme.md" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<!-- Tell C# to use the AOT compiler -->
-		<PackageReference Include="Microsoft.DotNet.ILCompiler" Version="7.0.3" />
-	</ItemGroup>
 
 	<!-- https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/BuildIntegration/Microsoft.NETCore.Native.targets#L211 -->
 	
@@ -77,12 +69,16 @@
 		<NativeLibrary Include="$(MSBuildStartupDirectory)\lib\Azerou.NativeLib.lib" />
 	</ItemGroup>
 
+	<Import Project="..\Azerou.CoreLib\Azerou.CoreLib.projitems" Label="Shared" />
+	<Import Project="..\Azerou.Common\Azerou.Common.projitems" Label="Shared" />
+
 	<PropertyGroup>
 		<BuildEnv>$(ProjectDir)..\buildenv</BuildEnv>
 		<RunEnv>$(BuildEnv)\run</RunEnv>
 		<BuildDir>$(ProjectDir)..\bin</BuildDir>
 	</PropertyGroup>
-
+	
+	<!--──────────────────── AZEROU BUILD TARGETS ─────────────────────-->
 	<!-- The main MSBuild target for the Azerou kernel. -->
 	<Target Name="AzerouBuildStart">
 		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
@@ -104,7 +100,7 @@
 	<!-- Builds the project, and then launches QEMU to debug the OS. -->
 	<!-- Used with the "Azerou Debugger" launch profile. -->
 	<Target Name="StartDebug">
-		<CallTarget Targets="GetPrerequisites"></CallTarget>
+		<CallTarget Targets="GetRunPrerequisites"></CallTarget>
 		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
 		<Message Text="[azerou:StartDebug] Running executable..." Importance="high"></Message>
 	</Target>
@@ -127,31 +123,15 @@
 		<MakeDir Directories="$(BuildDir)" Condition="!Exists('$(BuildDir)')" />
 		<MakeDir Directories="$(BuildEnv)" Condition="!Exists('$(BuildEnv)')" />
 		<MakeDir Directories="$(BuildEnv)\work" Condition="!Exists('$(BuildEnv)\work')" />
-		<MakeDir Directories="$(BuildEnv)\work\buildtools" Condition="!Exists('$(BuildEnv)\work\buildtools')" />
 
 		<CallTarget Targets="GetBuildPrerequisites"></CallTarget>
-		<CallTarget Condition="$(ShouldDebugAfterBuild) == 'true'" Targets="GetRunPrerequisites" />
-	</Target>
 
-	<!-- Downloads external tools that are required to build Azerou. -->
-	<Target Name="GetBuildPrerequisites">
-		<CallTarget Targets="DownloadMtools" Condition="!Exists('$(BuildEnv)\mtools')"></CallTarget>
-	</Target>
-	
-	<Target Name="DownloadMtools">
-		<Message Text="──────────────────────────────────────────────────────────" Importance="high"></Message>
-		<Message Text="[azerou:DownloadMtools] GNU Mtools not found. Downloading to '..\buildenv\mtools'." Importance="high"></Message>
-		
-		<DownloadFile SourceUrl="https://github.com/foone/mtools_win32/releases/download/4.0.23/mtools-4.0.23-win32.zip" DestinationFolder="$(BuildEnv)\work\" DestinationFileName="mtools.zip" />
-	
-		<Unzip SourceFiles="$(BuildEnv)\work\mtools.zip" DestinationFolder="$(BuildEnv)\mtools" />
-		
-		<Delete Files="$(BuildEnv)\work\mtools.zip" />
+		<CallTarget Condition="$(ShouldDebugAfterBuild) == 'true'" Targets="GetRunPrerequisites" />
 	</Target>
 	
 	<!-- Downloads external tools that are required to run and debug Azerou after building. -->
 	<Target Name="GetRunPrerequisites">
-		<CallTarget Targets="DownloadAndSetupOVMF" Condition="!Exists('$(BuildEnv)\ovmf')"></CallTarget>
+		<CallTarget Targets="GetOVMF" Condition="!Exists('$(BuildEnv)\ovmf')"></CallTarget>
 		
 		<!-- Check if QEMU is on the system PATH -->
 		<Exec Command="qemu-system-x86_64.exe --version &gt; nul" IgnoreExitCode="True">
@@ -160,67 +140,51 @@
 
 		<Error Condition="'$(QemuExitCode)' != '0'" Text="QEMU is not installed. Please install it and add it to the system PATH in order to run Azerou."></Error>
 	</Target>
+
+	<!-- Downloads external tools that are required to build Azerou. -->
+	<Target Name="GetBuildPrerequisites">
+		<CallTarget Targets="DownloadMtools" Condition="!Exists('$(BuildEnv)\mtools')"></CallTarget>
+	</Target>
+
+	<Target Name="DownloadMtools">
+		<Message Text="──────────────────────────────────────────────────────────" Importance="high"></Message>
+		<Message Text="[azerou:DownloadMtools] GNU Mtools not found. Downloading to '..\buildenv\mtools'." Importance="high"></Message>
+
+		<DownloadFile
+			SourceUrl="https://github.com/foone/mtools_win32/releases/download/4.0.23/mtools-4.0.23-win32.zip"
+			DestinationFolder="$(BuildEnv)\work\"
+			DestinationFileName="mtools.zip" />
+
+		<Unzip
+			SourceFiles="$(BuildEnv)\work\mtools.zip"
+			DestinationFolder="$(BuildEnv)\mtools" />
+
+		<Delete Files="$(BuildEnv)\work\mtools.zip" />
+	</Target>
 	
 	<!-- Downloads OVMF, which is required for full QEMU UEFI emulation. -->
-	<Target Name="DownloadAndSetupOVMF">
+	<Target Name="GetOVMF">
 		<Message Text="──────────────────────────────────────────────────────────" Importance="high"></Message>
-		<Message Text="[azerou:DownloadAndSetupOVMF] QEMU OVMF not found. Downloading to '..\buildenv\ovmf'." Importance="high"></Message>
+		<Message Text="[azerou:GetOVMF] QEMU OVMF not found. Downloading to '..\buildenv\ovmf'." Importance="high"></Message>
 
-		<!-- Download 7zr and CPIO (+ dependencies) -->
-		<DownloadFile SourceUrl="https://www.7-zip.org/a/7zr.exe" Condition="!(Exists('$(BuildEnv)\work\buildtools\7zr.exe'))" DestinationFolder="$(BuildEnv)\work\buildtools\" DestinationFileName="7zr.exe" />
+		<!-- Download OVMF -->
+		<DownloadFile SourceUrl="https://efi.akeo.ie/OVMF/OVMF-X64.zip"
+					  DestinationFolder="$(BuildEnv)\work\"
+					  Condition="!(Exists('$(BuildEnv)\work\OVMF-x64.zip'))"
+					  DestinationFileName="OVMF-x64.zip" />
 
-		<CallTarget Targets="DownloadCPIO" Condition="!(Exists('$(BuildEnv)\work\buildtools\cpio.exe'))" />
-
-		<!-- Download the RPM of a ready OVMF build, which holds a CPIO archive -->
-		<Message Importance="high" Text="[azerou:DownloadAndSetupOVMF] Downloading EDK2 build from CI..."></Message>
-		<DownloadFile SourceUrl="https://www.kraxel.org/repos/jenkins/edk2/edk2.git-ovmf-x64-0-20220719.209.gf0064ac3af.EOL.no.nore.updates.noarch.rpm" DestinationFolder="$(BuildEnv)\work\" DestinationFileName="ovmf.rpm" />
-		
-		<!-- Extract the CPIO archive from the RPM -->
-		<Message Importance="high" Text="[azerou:DownloadAndSetupOVMF] Extracting OVMF EDK2 RPM..."></Message>
-		<Exec WorkingDirectory="$(BuildEnv)\work" Command=".\buildtools\7zr.exe x ovmf.rpm -bb0"></Exec>
-
-		<!-- Extract the contents of the CPIO archive; will create a "usr" directory -->
-		<Message Importance="high" Text="[azerou:DownloadAndSetupOVMF] Extracting CPIO contents. 'Function not implemented' messages can be safely ignored. See https://sourceforge.net/p/gnuwin32/discussion/74807/thread/d9edae4d"></Message>
-		<Exec WorkingDirectory="$(BuildEnv)\work" Command=".\buildtools\cpio.exe --extract -F ovmf -d --quiet" />
-	
-		<Delete Files="$(BuildEnv)\work\ovmf.rpm" />
-		<Delete Files="$(BuildEnv)\work\ovmf" />
-
-		<Exec Command="move &quot;$(BuildEnv)\work\usr\share\edk2.git\ovmf-x64&quot; &quot;$(BuildEnv)\ovmf&quot;"></Exec>
-		<Exec Command="rmdir /s /q &quot;$(BuildEnv)\work\usr&quot;"></Exec>
-		
-		<!--<RemoveDir Directories="$(ProjectDir)..\bin\work\usr"></RemoveDir>-->
+		<!-- Unzip the downloaded archive -->
+		<Unzip SourceFiles="$(BuildEnv)\work\OVMF-x64.zip"
+			   DestinationFolder="$(BuildEnv)\ovmf" />
 	</Target>
 
-	<Target Name="DownloadCPIO">
-		<DownloadFile SourceUrl="https://netix.dl.sourceforge.net/project/gnuwin32/cpio/2.6-2/cpio-2.6-2-bin.zip" DestinationFolder="$(BuildEnv)\work\buildtools\" DestinationFileName="cpio.zip" />
-
-		<DownloadFile SourceUrl="https://kumisystems.dl.sourceforge.net/project/gnuwin32/cpio/2.6-2/cpio-2.6-2-dep.zip" DestinationFolder="$(BuildEnv)\work\buildtools\" DestinationFileName="cpio_dep.zip" />
-
-		<!-- Unzip CPIO archives -->
-		<Unzip SourceFiles="$(BuildEnv)\work\buildtools\cpio.zip" DestinationFolder="$(BuildEnv)\work\buildtools\_cpio" />
-
-		<Unzip SourceFiles="$(BuildEnv)\work\buildtools\cpio_dep.zip" DestinationFolder="$(BuildEnv)\work\buildtools\_cpio_dep" />
-
-		<!-- GnuWin32 CPIO stores its dependencies in a seperate archive -->
-		<ItemGroup>
-			<CpioDependencies Include="$(BuildEnv)\work\buildtools\_cpio_dep\bin\*.dll" />
-		</ItemGroup>
-
-		<!-- buildtools/_cpio_dep/bin/*.dll -> buildtools/*.dll -->
-		<Move SourceFiles="@(CpioDependencies)" DestinationFolder="$(BuildEnv)\work\buildtools" />
-
-		<!-- buildtools/_cpio/bin/cpio.exe -> buildtools/cpio.exe -->
-		<Move SourceFiles="$(BuildEnv)\work\buildtools\_cpio\bin\cpio.exe" DestinationFiles="$(BuildEnv)\work\buildtools\cpio.exe" />
-
-		<!-- Remove the temporary files/directories -->
-		<RemoveDir Directories="$(BuildEnv)\work\buildtools\_cpio" />
-		<RemoveDir Directories="$(BuildEnv)\work\buildtools\_cpio_dep" />
-
-		<Delete Files="$(BuildEnv)\work\buildtools\cpio.zip" />
-		<Delete Files="$(BuildEnv)\work\buildtools\cpio_dep.zip" />
+	<!-- Modifies IL of the .NET assembly to include required modifications. -->
+	<!--<Target Name="WeaveIL" AfterTargets="Compile">-->
+	<Target Name="WeaveIL">
+		<Exec Command="$(ProjectDir)..\Azerou.ILWeaving\bin\Release\net7.0\Azerou.ILWeaving --null-assign-barrier $(NullAssignBarrierName) -i $(ProjectDir)$(OutputPath)Azerou.dll" />
 	</Target>
-	
+
+	<!-- The project file pretends this is .NET, but it's not .NET. Remove all assembly references the .NET SDK added. -->
 	<Target Name="CustomizeReferences" BeforeTargets="BeforeCompile" AfterTargets="FindReferenceAssembliesForReferences">
 		<ItemGroup>
 			<ReferencePathWithRefAssemblies Remove="@(ReferencePathWithRefAssemblies)" />
@@ -228,12 +192,11 @@
 		</ItemGroup>
 	</Target>
 
-	<Target Name="WeaveIL" AfterTargets="Compile">
-		<Exec Command="$(ProjectDir)..\Azerou.ILWeaving\bin\Release\net7.0\Azerou.ILWeaving --null-assign-barrier $(NullAssignBarrierName) -i $(OutputPath)/Azerou.dll -o -i $(OutputPath)/Azerou.dll" />
+	<!-- The AOT compiler would want to mirror these as AppContext switches. Prevent that. -->
+	<Target Name="RemoveHostConfigurationOptions" BeforeTargets="WriteIlcRspFileForCompilation" DependsOnTargets="PrepareForILLink">
+		<ItemGroup>
+			<RuntimeHostConfigurationOption Remove="@(RuntimeHostConfigurationOption)" />
+		</ItemGroup>
 	</Target>
-	
-	<Import Project="..\Azerou.CoreLib\Azerou.CoreLib.projitems" Label="Shared" />
-	
-	<Import Project="..\Azerou.Common\Azerou.Common.projitems" Label="Shared" />
 </Project>
 
