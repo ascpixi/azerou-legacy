@@ -41,13 +41,13 @@ namespace System
         /// in the form of a managed method table pointer.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)] 
-        internal EETypePtr GetEETypePtr() => typeHandle.ObjEETypePointer;
+        internal EETypePtr GetEETypePtr() => new EETypePtr(typeHandle.GetEEType());
 
         /// <summary>
         /// Gets the pointer of the <see cref="EEType"/> of the underlying type handle.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal unsafe EEType* GetEEType() => typeHandle.ObjEETypePointer.Pointer;
+        internal unsafe EEType* GetEEType() => typeHandle.GetEEType();
 
         /// <summary>
         /// Gets the runtime type from the given <see cref="RuntimeTypeHandle"/> instance.
