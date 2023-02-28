@@ -23,7 +23,6 @@ namespace System
     public sealed class Type
     {
         private readonly RuntimeTypeHandle typeHandle;
-        readonly static RuntimeTypeTable runtimeTypeTable = new();
 
         /// <summary>
         /// Constructs a new <see cref="Type"/> instance from the given
