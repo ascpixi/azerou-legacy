@@ -56,7 +56,7 @@ namespace System
         // RuntimeTypeInfo = Type, as it's merged in Azerou.
         internal static Type GetRuntimeTypeInfo(RuntimeTypeHandle typeHandle)
         {
-            return runtimeTypeTable.GetOrAdd(new RuntimeTypeHandleKey(typeHandle));
+            return RuntimeTypeTable.Table.GetOrAdd(new RuntimeTypeHandleKey(typeHandle));
         }
 
         #region Default CLR Type implementation
@@ -348,38 +348,40 @@ namespace System
         public override bool Equals(object? o) => o != null && o is Type type && this == type;
 
         public override int GetHashCode() => typeHandle.GetHashCode();
-    }
 
-    /// <summary>
-    /// Represents a key for a <see cref="RuntimeTypeHandle"/>.
-    /// </summary>
-    internal struct RuntimeTypeHandleKey : IEquatable<RuntimeTypeHandleKey>
-    {
-        public RuntimeTypeHandleKey(RuntimeTypeHandle typeHandle)
+        /// <summary>
+        /// Represents a key for a <see cref="RuntimeTypeHandle"/>.
+        /// </summary>
+        struct RuntimeTypeHandleKey : IEquatable<RuntimeTypeHandleKey>
         {
-            TypeHandle = typeHandle;
+            public RuntimeTypeHandleKey(RuntimeTypeHandle typeHandle)
+            {
+                TypeHandle = typeHandle;
+            }
+
+            public RuntimeTypeHandle TypeHandle { get; }
+
+            public override bool Equals(object? obj)
+            {
+                if (!(obj is RuntimeTypeHandleKey other))
+                    return false;
+
+                return Equals(other);
+            }
+
+            public bool Equals(RuntimeTypeHandleKey other) => TypeHandle.Equals(other.TypeHandle);
+
+            public override int GetHashCode() => TypeHandle.GetHashCode();
         }
 
-        public RuntimeTypeHandle TypeHandle { get; }
-
-        public override bool Equals(object? obj)
+        sealed class RuntimeTypeTable : ConcurrentUnifierW<RuntimeTypeHandleKey, RuntimeTypeInfo>
         {
-            if (!(obj is RuntimeTypeHandleKey other))
-                return false;
+            protected sealed override Type Factory(RuntimeTypeHandleKey key)
+            {
+                return new Type(key.TypeHandle);
+            }
 
-            return Equals(other);
+            public static readonly RuntimeTypeTable Table = new();
         }
-
-        public bool Equals(RuntimeTypeHandleKey other) => TypeHandle.Equals(other.TypeHandle);
-
-        public override int GetHashCode() => TypeHandle.GetHashCode();
-    }
-
-    /// <summary>
-    /// Represents a hash-table that caches <see cref="Type"/> instances.
-    /// </summary>
-    internal class RuntimeTypeTable : InternalHashTableCache<RuntimeTypeHandleKey, Type>
-    {
-        public override Type CreateNewUncachedValue(RuntimeTypeHandleKey from) => new(from.TypeHandle);
     }
 }
