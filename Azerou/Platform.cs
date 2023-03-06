@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Azerou.Memory;
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -28,17 +29,9 @@ internal static unsafe class Platform
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void FillMemory(void* dst, byte c, ulong size) => memset(dst, c, size);
 
-    public static void* Allocate(ulong size)
-    {
-        // TODO: implement
-        byte* sa = stackalloc byte[(int)size];
-        return sa;
-    }
+    public static void* Allocate(ulong size) => MemoryAllocator.Allocate(size);
 
-    public static void Free(void* mem)
-    {
-        // TODO: implement
-    }
+    public static void Free(void* mem) => MemoryAllocator.Free(mem);
 
     /// <summary>
     /// Instructs the system to halt the current processor until a designated thread lock interrupt is fired.
