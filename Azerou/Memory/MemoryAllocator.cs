@@ -406,13 +406,16 @@ namespace Azerou.Memory
             buckets.Lists[bucket].Push((FreeList*)PointerFromNode(i, bucket));
         }
 
-        public static bool Initialize(nuint memStart, nuint memEnd)
+        public static bool Initialize(nuint memStart)
         {
             buckets = new BucketCollection();
             splits = new SplitInfo();
 
             heapStart = (byte*)memStart;
-            heapEnd = (byte*)memEnd;
+            heapEnd = (byte*)memStart;
+
+            // TODO: Use sbrk to expand the heap as needed.
+
             bucketLimit = BucketCount - 1;
 
             if (heapStart + sizeof(FreeList) > heapEnd) {
