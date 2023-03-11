@@ -24,11 +24,14 @@ namespace Azerou.Bootloader
             //    - static variables have not yet been initialized
             //    - UEFI is currently in boot services mode
 
-            EFISystemTable = systemTable;
+            Loader.EFISystemTable = systemTable;
             EFIStatus status;
 
             status = Terminal.SetupTerminal(); // Basic EFI terminal setup
             if(status != EFIStatus.Success) return status;
+
+            // Set-up COM1, which is used for kernel debugging.
+            IOPort.InitializeSerial(0x3F8);
 
             var hypervisor = Virtualization.GetHypervisor();
             Debug.Initialize(systemTable, hypervisor);
