@@ -48,7 +48,7 @@ namespace Azerou
                         Debug.LogError("Couldn't locate the GOP handles, as a null pointer has been encountered. (status = InvalidParameter)");
                         return EFIStatus.InvalidParameter;
                     default:
-                        return Loader.ReportUnknownError(status);
+                        return ErrorReporting.ReportUnknownError(status);
                 }
             }
 
@@ -86,7 +86,7 @@ namespace Azerou
                         Debug.LogError("Couldn't access the GOP; error = AlreadyStarted. Has the bootloader been executed more than once?");
                         return EFIStatus.AlreadyStarted;
                     default:
-                        return Loader.ReportUnknownError(status);
+                        return ErrorReporting.ReportUnknownError(status);
                 }
             }
 

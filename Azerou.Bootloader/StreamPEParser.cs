@@ -25,7 +25,7 @@ namespace Azerou.Bootloader
             file->Read(2, vb);
             if (vb[0] != (byte)'M' || vb[1] != (byte)'Z') {
                 loaded = default;
-                return Loader.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; MZ signature incorrect. Read: 0x%x, 0x%x", vb[0], vb[1]);
+                return ErrorReporting.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; MZ signature incorrect. Read: 0x%x, 0x%x", vb[0], vb[1]);
             }
 
             // Signature valid, 0x3C holds the location of the COFF header
@@ -39,7 +39,7 @@ namespace Azerou.Bootloader
 
             if (vb[0] != (byte)'P' || vb[1] != (byte)'E' || vb[2] != 0x00 || vb[3] != 0x00) {
                 loaded = default;
-                return Loader.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; PE signature incorrect. Read: 0x%x, 0x%x, 0x%x, 0x%x", vb[0], vb[1], vb[2], vb[3]);
+                return ErrorReporting.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; PE signature incorrect. Read: 0x%x, 0x%x, 0x%x, 0x%x", vb[0], vb[1], vb[2], vb[3]);
             }
 
             uint coff = lfaNew + 4;
@@ -49,7 +49,7 @@ namespace Azerou.Bootloader
 
             if ((*(PEMachineType*)vb) != PEMachineType.AMD64) {
                 loaded = default;
-                return Loader.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; not a 64-bit executable. Machine type ID: 0x%x", *(ushort*)vb);
+                return ErrorReporting.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; not a 64-bit executable. Machine type ID: 0x%x", *(ushort*)vb);
             }
 
             file->SetPosition(coff + 2);
@@ -71,7 +71,7 @@ namespace Azerou.Bootloader
 
             if (*(ushort*)vb != 0x20Bu) {
                 loaded = default;
-                return Loader.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; not a PE32+ file. ID: 0x%x", *(ushort*)vb);
+                return ErrorReporting.ReportError(EFIStatus.LoadError, "Couldn't load the kernel binary; not a PE32+ file. ID: 0x%x", *(ushort*)vb);
             }
 
             // Section headers always follow all PE headers
