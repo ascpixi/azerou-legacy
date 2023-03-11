@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Azerou.Memory
+namespace Azerou.Memory.Virtual
 {
     /// <summary>
     /// Allocates fixed-size page frames.
