@@ -254,26 +254,20 @@ namespace Azerou.Hardware.Emit
             *buffer++ = unchecked((byte)value);
         }
 
-        /// <summary>
-        /// Move aligned packed integer values from <paramref name="xmm1"/> to <paramref name="m128"/>.
-        /// </summary>
-        public void MoveAlignedDoubleQuadword(Register m128, XMMRegister xmm1)
+        public void MoveUnalignedDoubleQuadword(Register m128, XMMRegister xmm1)
         {
-            *buffer++ = OperandSizeOverride;
+            *buffer++ = 0xF3; // SIMD prefix
             *buffer++ = OpCodeSeq1;
-            *buffer++ = 0x7F; // movdqa xmm2/m128, xmm1
+            *buffer++ = 0x7F; // movdqu xmm2/m128, xmm1
             *buffer++ = ModRM(0b00, (byte)xmm1, (byte)m128);
             *buffer++ = SIB(0b00, (byte)m128, (byte)m128);
         }
 
-        /// <summary>
-        /// Move aligned packed integer values from <paramref name="m128"/> to <paramref name="xmm1"/>.
-        /// </summary>
-        public void MoveAlignedDoubleQuadword(XMMRegister xmm1, Register m128)
+        public void MoveUnalignedDoubleQuadword(XMMRegister xmm1, Register m128)
         {
-            *buffer++ = OperandSizeOverride;
+            *buffer++ = 0xF3; // SIMD prefix
             *buffer++ = OpCodeSeq1;
-            *buffer++ = 0x6F; // movdqa xmm1, xmm2/m128
+            *buffer++ = 0x6F; // movdqu xmm1, xmm2/m128
             *buffer++ = ModRM(0b00, (byte)xmm1, (byte)m128); // TODO: this won't work with all registers
             *buffer++ = SIB(0b00, (byte)m128, (byte)m128);
         }
@@ -290,39 +284,34 @@ namespace Azerou.Hardware.Emit
         }
 
         /// <summary>
-        /// Aligns the stack on a 16-byte boundary, pushes the previous
-        /// unaligned address, and pushes XMM0, XMM1, XMM2, XMM3, XMM4,
-        /// XMM5, XMM6, XMM7.
+        /// Pushes XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, and XMM7.
         /// </summary>
-        /// <param name="scratch1">A register to discard.</param>
-        public void PushXMMRegisters(Register scratch1)
+        public void PushXMMRegisters()
         {
-            // We'll be aligning RSP, so we need to push the current one after aligning
-            Move(scratch1, Register.RSP);
-            And(Register.RSP, -16);
-            Subtract(Register.RSP, 8); // Align next push
-            Push(scratch1);
-
             for (int i = 0; i < 8; i++) {
                 // Push all 8 registers
                 Subtract(Register.RSP, 16);
-                MoveAlignedDoubleQuadword(Register.RSP, (XMMRegister)i);
+
+                // @ascpixi: This used to be an aligned move, but it looks like in modern
+                // CPUs the penalty for using the unaligned version is practically non-existent
+                // from my research. This can be easily changed to an aligned move, but we'll
+                // need to align the stack, and I feel like that would take even more cycles than
+                // if we would just do unaligned moves.
+                MoveUnalignedDoubleQuadword(Register.RSP, (XMMRegister)i);
             }
         }
 
         /// <summary>
-        /// Pops XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7, and
-        /// pops the previously pushed unaligned address of the stack.
+        /// Pops XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6 and XMM7.
         /// </summary>
         public void PopXMMRegisters()
         {
+            // Pop all 8 registers
+
             for (int i = 7; i >= 0; i--) {
-                // Pop all 8 registers
-                MoveAlignedDoubleQuadword((XMMRegister)i, Register.RSP);
+                MoveUnalignedDoubleQuadword((XMMRegister)i, Register.RSP);
                 Add(Register.RSP, 16);
             }
-
-            Pop(Register.RSP); // Pop the unaligned stack address
         }
 
         /// <summary>
