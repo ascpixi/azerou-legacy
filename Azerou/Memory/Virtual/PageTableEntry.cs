@@ -5,6 +5,10 @@ using System.Runtime.InteropServices;
 
 namespace Azerou.Memory.Virtual
 {
+    /// <summary>
+    /// Represents an entry of a page table, that maps a single
+    /// virtual 4KiB page to a physical address.
+    /// </summary>
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     public struct PageTableEntry
     {

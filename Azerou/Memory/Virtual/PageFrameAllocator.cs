@@ -171,13 +171,13 @@ namespace Azerou.Memory.Virtual
                 heapHead = regions[currentRegion].PhysicalStart;
             }
 
-            heapHead += PageSize;
-
             // Map the page into the kernel virtual address space, so that we can
             // read from and write to it. This is required, as the page itself stores
             // its descriptor. Allocated pages stay mapped.
             var page = Paging.MapIdentityKernel(heapHead);
             RegisterPageAsFree((PageFrame*)page);
+
+            heapHead += PageSize;
         }
     }
 }
