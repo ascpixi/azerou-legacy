@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Azerou.Threading
+namespace Azerou.Multitasking.Threading
 {
     /// <summary>
     /// Manages symmetric concurrent execution.
