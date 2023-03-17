@@ -82,7 +82,7 @@ namespace Azerou.Hardware
         /// A 2-bit value which defines the CPU Privilege Levels which are allowed to access this interrupt
         /// via the <c>INT</c> instruction. Hardware interrupts ignore this mechanism.
         /// </summary>
-        public byte DescriptorPrivlidgeLevel {
+        public byte DescriptorPrivilegeLevel {
             get => (byte)((typeAttributes & 0b0110_0000) >> 5);
             set {
                 typeAttributes &= 0b1001_1111;
@@ -103,14 +103,6 @@ namespace Azerou.Hardware
                     typeAttributes &= 0b0111_1111;
                 }
             }
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public IDTEntry()
-        {
-
         }
     }
 
