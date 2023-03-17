@@ -5,6 +5,7 @@
 using Internal.Runtime.CompilerServices;
 using System;
 using System.Runtime;
+using System.Runtime.CompilerServices;
 
 namespace Internal.Runtime.CompilerHelpers
 {
@@ -17,6 +18,7 @@ namespace Internal.Runtime.CompilerHelpers
         /// Helper for array allocations via `newobj` IL instruction. Dimensions are passed in as block of integers.
         /// The content of the dimensions block may be modified by the helper.
         /// </summary>
+        // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/System.Private.CoreLib/src/Internal/Runtime/CompilerHelpers/ArrayHelpers.cs#L23
         public static unsafe Array NewObjArray(IntPtr pEEType, int nDimensions, int* pDimensions)
         {
             var eeType = new EETypePtr(pEEType);
@@ -67,7 +69,7 @@ namespace Internal.Runtime.CompilerHelpers
                     //return Array.CreateInstance(Type.GetTypeFromHandle(elementTypeHandle), length);
                 }
 
-                return Array.NewMultiDimArray(eeType, pDimensions, rank);
+                return Array.NewMultiDimensionalArray(eeType, pDimensions, rank);
             }
         }
     }

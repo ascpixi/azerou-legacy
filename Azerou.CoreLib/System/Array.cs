@@ -1,4 +1,5 @@
-﻿using System.Runtime;
+﻿using System.Diagnostics;
+using System.Runtime;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Internal.Runtime;
@@ -167,6 +168,44 @@ namespace System
             }
         }
         #endregion
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private ref int GetRawMultiDimArrayBounds()
+        {
+            return ref Unsafe.AddByteOffset(ref _numComponents, (nuint)sizeof(void*));
+        }
+
+        // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/System.Private.CoreLib/src/System/Array.NativeAot.cs#L877
+        internal static unsafe Array NewMultiDimensionalArray(EETypePtr eeType, int* pLengths, int rank)
+        {
+            ulong totalLength = 1;
+            bool maxArrayDimensionLengthOverflow = false;
+
+            for (int i = 0; i < rank; i++) {
+                int length = pLengths[i];
+                if (length < 0)
+                    throw new OverflowException();
+                if (length > MaxLength)
+                    maxArrayDimensionLengthOverflow = true;
+                totalLength *= (ulong)length;
+                if (totalLength > int.MaxValue)
+                    throw new OutOfMemoryException(); // "Array dimensions exceeded supported range."
+            }
+
+            // Throw this exception only after everything else was validated for backward compatibility.
+            if (maxArrayDimensionLengthOverflow)
+                throw new OutOfMemoryException(); // "Array dimensions exceeded supported range."
+
+            object v = RuntimeExports.RhpNewArray(eeType.Pointer, (int)totalLength);
+            var ret = Unsafe.As<object, Array>(ref v);
+
+            ref int bounds = ref ret.GetRawMultiDimArrayBounds();
+            for (int i = 0; i < rank; i++) {
+                Unsafe.Add(ref bounds, i) = pLengths[i];
+            }
+
+            return ret;
+        }
     }
 
     public class Array<T> : Array {
