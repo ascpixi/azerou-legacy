@@ -23,10 +23,10 @@ namespace Azerou.Multitasking
         public PageMapL4 PageMap;
 
         /// <summary>
-        /// Whether the process has reached the end of its life-time.
-        /// A terminated process's ID might be reused by newly opened
-        /// processes.
+        /// Whether the process is currently running.
         /// </summary>
-        public bool Terminated { get; private set; }
+        public bool Running { get; private set; }
+
+        
     }
 }
