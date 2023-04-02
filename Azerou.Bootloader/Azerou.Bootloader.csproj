@@ -30,6 +30,12 @@
 		<LinkerSubsystem>EFI_APPLICATION</LinkerSubsystem>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
+	
+	<!-- Include the Azerou.NativeLib library. This library is required for C# to be able to interface with
+	     x86-intrinsic features, such as I/O ports. -->
+	<ItemGroup>
+		<NativeLibrary Include="$(MSBuildStartupDirectory)\lib\Azerou.NativeLib.lib" />
+	</ItemGroup>
 
 	<!-- The project file pretends this is .NET, but it's not .NET. Remove all assembly references the .NET SDK added. -->
 	<Target Name="CustomizeReferences" BeforeTargets="BeforeCompile" AfterTargets="FindReferenceAssembliesForReferences">
