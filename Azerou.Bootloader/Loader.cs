@@ -1,4 +1,5 @@
 ﻿using Azerou.Common.UEFI;
+using Azerou.Common.UEFI.IO;
 using Azerou.Common.UEFI.Protocols;
 using System.Runtime;
 using System.Runtime.CompilerServices;
@@ -30,7 +31,7 @@ namespace Azerou.Bootloader
             status = Terminal.SetupTerminal(); // Basic EFI terminal setup
             if(status != EFIStatus.Success) return status;
 
-            // Set-up COM1, which is used for kernel debugging.
+            // Set up COM1, which is used for kernel debugging.
             IOPort.InitializeSerial(0x3F8);
 
             var hypervisor = Virtualization.GetHypervisor();
@@ -48,8 +49,9 @@ namespace Azerou.Bootloader
             if(hypervisor != HypervisorID.UnknownOrNone) {
                 var hypervisorName = Virtualization.GetNameOfHypervisor(hypervisor);
 
-                if (hypervisorName != null)
+                if (hypervisorName != null) {
                     Debug.Log("Running under a %s virtual machine.", hypervisorName);
+                }
             }
 
             if(!CPU.SupportsCPUID) {
@@ -75,6 +77,7 @@ namespace Azerou.Bootloader
             // Before proceeding, we need to initialize all EFI GUIDs, as we're gonna be using them to open protocols.
             EFIGuid.InitializeAll();
 
+            // Get information about the currently loaded image.
             status = systemTable->BootServices->OpenProtocol<EFILoadedImageProtocol>(
                 imageHandle,
                 in EFILoadedImageProtocol.Guid,
@@ -83,6 +86,8 @@ namespace Azerou.Bootloader
                 EFIHandle.Zero,
                 EFI_OPEN_PROTOCOL_GET_PROTOCOL
             );
+
+            ExecutableInformation.ImageBase = (ulong)loadedImg->ImageBase;
 
             if(status != EFIStatus.Success) {
                 ErrorReporting.ReportProtocolOpenFail(
@@ -94,7 +99,7 @@ namespace Azerou.Bootloader
             status = systemTable->BootServices->OpenProtocol<EFISimpleFileSystemProtocol>(
                 loadedImg->DeviceHandle,
                 in EFISimpleFileSystemProtocol.Guid,
-                out var fs,
+                out var bootStorageDevice,
                 imageHandle,
                 EFIHandle.Zero,
                 EFI_OPEN_PROTOCOL_GET_PROTOCOL
@@ -108,6 +113,9 @@ namespace Azerou.Bootloader
             }
 
             // ...
+            bootStorageDevice->OpenVolume(out var bootRoot);
+            bootRoot->Open(out var azerouDirectory, "Azerou", EFIFileMode.Read, EFIFileAttribute.Directory);
+
 
             var mmap = new MemoryMap();
             if(!mmap.Retrieve()) {
@@ -157,5 +165,5 @@ namespace Azerou.Bootloader
 /// </summary>
 public static class ExecutableInformation
 {
-    public static ulong ImageBase => 0;
+    public static ulong ImageBase { get; internal set; }
 }
