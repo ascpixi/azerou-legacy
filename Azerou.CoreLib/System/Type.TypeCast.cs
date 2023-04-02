@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionHandling;
 using System.Runtime.InteropServices;
+using System.Runtime.NAOT;
 using Internal.Runtime;
 using Internal.Runtime.CompilerServices;
 
@@ -236,7 +237,7 @@ namespace System.Runtime
         private static unsafe bool IsInstanceOfInterfaceViaIDynamicInterfaceCastable(MethodTable* pTargetType, object obj, bool throwing)
         {
             var pfnIsInterfaceImplemented = (delegate*<object, MethodTable*, bool, bool>)
-                pTargetType->GetClasslibFunction(NAOT.ClasslibFunctionId.IDynamicCastableIsInterfaceImplemented);
+                Classlib.GetClasslibFunction(ClasslibFunctionId.IDynamicCastableIsInterfaceImplemented);
             return pfnIsInterfaceImplemented(obj, pTargetType, throwing);
         }
 

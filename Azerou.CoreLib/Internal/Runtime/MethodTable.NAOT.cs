@@ -29,7 +29,7 @@ namespace Internal.Runtime
         // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/EHHelpers.cpp#L52
         public unsafe void* GetClasslibFunction(ClasslibFunctionId functionId)
         {
-            return GetTypeManagerPtr()->value->GetClasslibFunction(functionId);
+            return Classlib.GetClasslibFunction(functionId);
         }
     }
 }

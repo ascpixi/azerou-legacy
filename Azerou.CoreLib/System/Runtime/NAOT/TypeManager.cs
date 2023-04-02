@@ -17,8 +17,6 @@ namespace System.Runtime.NAOT
         public IntPtr pDispatchMapTable;
         public byte* pStaticsGCDataSection;
         public byte* pThreadStaticsDataSection;
-        public void** pClasslibFunctions;
-        public uint nClasslibFunctions;
 
         const int MODULEINFOFLAGS_HAS_END_POINTER = 0x1;
 
@@ -62,14 +60,12 @@ namespace System.Runtime.NAOT
         };
 
         // https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/Runtime/TypeManager.cpp#L25
-        public TypeManager(IntPtr osModule, void* pModuleHeader, void** pClasslibFunctions, uint nClasslibFunctions)
+        public TypeManager(IntPtr osModule, void* pModuleHeader)
         {
             var pReadyToRunHeader = (ReadyToRunHeader*)pModuleHeader;
 
             this.osModule = osModule;
             this.pHeader = pReadyToRunHeader;
-            this.pClasslibFunctions = pClasslibFunctions;
-            this.nClasslibFunctions = nClasslibFunctions;
 
             int length;
             pStaticsGCDataSection = (byte*)GetModuleSection(ReadyToRunSectionType.GCStaticRegion, &length);
@@ -98,16 +94,11 @@ namespace System.Runtime.NAOT
 
         public void* GetClasslibFunction(ClasslibFunctionId functionId)
         {
-            uint id = (uint)functionId;
-
-            if (id >= nClasslibFunctions)
-                return (void*)0;
-
-            return pClasslibFunctions[id];
+            return Classlib.GetClasslibFunction(functionId);
         }
 
         // https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/Common/src/Internal/Runtime/CompilerHelpers/StartupCodeHelpers.cs#L74
-        internal static unsafe TypeManager[] CreateTypeManagers(IntPtr osModule, IntPtr* pModuleHeaders, uint count, IntPtr* pClasslibFunctions, uint nClasslibFunctions)
+        internal static unsafe TypeManager[] CreateTypeManagers(IntPtr osModule, IntPtr* pModuleHeaders, uint count)
         {
             // Count the number of modules so we can allocate an array to hold the TypeManager objects.
             // At this stage of startup, complex collection classes will not work.
@@ -125,13 +116,7 @@ namespace System.Runtime.NAOT
             for (int i = 0; i < count; i++) {
                 if (pModuleHeaders[i] != IntPtr.Zero) {
                     //modules[moduleIndex] = RuntimeImports.RhpCreateTypeManager(osModule, pModuleHeaders[i], pClasslibFunctions, nClasslibFunctions);
-                    modules[moduleIndex] = new TypeManager(
-                        osModule,
-                        (void*)pModuleHeaders[i],
-                        (void**)pClasslibFunctions,
-                        nClasslibFunctions
-                    );
-
+                    modules[moduleIndex] = new TypeManager(osModule, (void*)pModuleHeaders[i]);
                     moduleIndex++;
                 }
             }
