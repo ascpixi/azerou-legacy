@@ -42,6 +42,28 @@ namespace System.Threading
         /// <inheritdoc cref="CompareExchange(ref int, int, int)"/>
         [DllImport("*", EntryPoint = "Interlocked_CompareExchange64")]
         public static extern ulong CompareExchange(ref ulong location1, ulong value, ulong comparand);
+
+        /// <summary>
+        /// Compares two 128-bit unsigned integers for equality and, if they are equal, replaces the first value.
+        /// </summary>
+        /// <inheritdoc cref="CompareExchange(ref int, int, int)"/>
+        [DllImport("*", EntryPoint = "Interlocked_CompareExchange128")]
+        public static extern byte CompareExchange(ref ulong location1, ulong valueHigh, ulong valueLow, ref ulong comparand);
+
+        /// <inheritdoc cref="CompareExchange(ref ulong, ulong, ulong, ref ulong)"/>
+        [DllImport("*", EntryPoint = "Interlocked_CompareExchange128")]
+        public static unsafe extern byte CompareExchange(ulong* location1, ulong valueHigh, ulong valueLow, ulong* comparand);
+
+        /// <summary>
+        /// Compares two 128-bit signed integers for equality and, if they are equal, replaces the first value.
+        /// </summary>
+        /// <inheritdoc cref="CompareExchange(ref int, int, int)"/>
+        [DllImport("*", EntryPoint = "Interlocked_CompareExchange128")]
+        public static extern byte CompareExchange(ref long location1, long valueHigh, long valueLow, ref long comparand);
+
+        /// <inheritdoc cref="CompareExchange(ref long, long, long, ref long)"/>
+        [DllImport("*", EntryPoint = "Interlocked_CompareExchange128")]
+        public static unsafe extern byte CompareExchange(long* location1, long valueHigh, long valueLow, long* comparand);
         #endregion
 
         [DllImport("*", EntryPoint = "Interlocked_Add32")]

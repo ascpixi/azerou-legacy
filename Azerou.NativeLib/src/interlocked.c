@@ -10,6 +10,10 @@ int64_t Interlocked_CompareExchange64(volatile int64_t* location, int64_t value,
 	return _InterlockedCompareExchange64(location, value, comparand);
 }
 
+uint8_t Interlocked_CompareExchange128(volatile int64_t* location, int64_t valueHigh, int64_t valueLow, int64_t* comparandResult) {
+	return _InterlockedCompareExchange128(location, valueHigh, valueLow, comparandResult);
+}
+
 // Used by System.Threading.Interlocked.Increment
 int32_t Interlocked_Increment32(volatile int32_t* location) {
 	return _InterlockedIncrement(location);
