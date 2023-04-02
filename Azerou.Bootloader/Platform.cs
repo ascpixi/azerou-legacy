@@ -14,6 +14,7 @@ internal static unsafe class Platform
     [DllImport("*")] private static extern void memcpy(void* src, void* dst, ulong size);
     [DllImport("*")] private static extern void memset(void* dst, byte c, ulong size);
     [DllImport("*")] private static extern void memzero(void* dst, ulong size);
+    [DllImport("*")] private static extern bool memcmp(void* ptr1, void* ptr2, ulong num);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ZeroMemory(void* dst, ulong size) => memzero(dst, size);
@@ -26,6 +27,9 @@ internal static unsafe class Platform
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void CopyMemory(IntPtr src, IntPtr dst, ulong size) => memcpy(src.pointer, dst.pointer, size);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool CompareMemory(void* region1, void* region2, ulong size) => memcmp(region1, region2, size);
 
     public static void* Allocate(ulong size)
     {
