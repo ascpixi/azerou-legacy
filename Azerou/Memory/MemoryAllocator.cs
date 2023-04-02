@@ -226,7 +226,7 @@ namespace Azerou.Memory
             return true;
         }
 
-        public static void* ObjectAllocate(ulong request)
+        public static void* Allocate(ulong request)
         {
             ulong originalBucket, bucket;
 
@@ -343,7 +343,7 @@ namespace Azerou.Memory
             return null;
         }
 
-        public static void ObjectFree(void* ptr)
+        public static void Free(void* ptr)
         {
             ulong bucket, i;
 
