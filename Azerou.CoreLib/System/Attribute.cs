@@ -4,7 +4,7 @@
     /// Represents the base class for custom attributes.
     /// </summary>
 	[AttributeUsage(AttributeTargets.All, AllowMultiple = false, Inherited = true)]
-    public class Attribute
+    public abstract class Attribute
     {
     }
 

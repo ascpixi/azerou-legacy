@@ -59,9 +59,10 @@ namespace System
         /// <returns>The pointer to this object, including its raw type header information.</returns>
         protected unsafe void* GetObjectPointer()
         {
-            object o = this; // Required to pass to AsPointer with the "ref" keyword.
-            object** ptrToO = (object**)Unsafe.AsPointer(ref o); // Points to "o", which in turn points to "this".
-            return *ptrToO; // "o" points to "this"; effectively, get the pointer to "this".
+            // We use the method table (EEType) of the object as an anchor.
+            fixed(EEType** self = &ObjEEType) {
+                return self;
+            }
         }
 
         // TODO: Better stringification

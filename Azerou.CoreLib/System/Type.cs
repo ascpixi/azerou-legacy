@@ -1,6 +1,4 @@
-﻿using Internal.Reflection;
-using Internal.Runtime;
-using Internal.Runtime.CompilerServices;
+﻿using Internal.Runtime;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Internal;
@@ -41,7 +39,7 @@ namespace System
         /// in the form of a managed method table pointer.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)] 
-        internal EETypePtr GetEETypePtr() => new EETypePtr(typeHandle.GetEEType());
+        internal unsafe EETypePtr GetEETypePtr() => new(typeHandle.GetEEType());
 
         /// <summary>
         /// Gets the pointer of the <see cref="EEType"/> of the underlying type handle.
@@ -351,7 +349,7 @@ namespace System
         /// <summary>
         /// Represents a key for a <see cref="RuntimeTypeHandle"/>.
         /// </summary>
-        struct RuntimeTypeHandleKey : IEquatable<RuntimeTypeHandleKey>
+        readonly struct RuntimeTypeHandleKey : IEquatable<RuntimeTypeHandleKey>
         {
             public RuntimeTypeHandleKey(RuntimeTypeHandle typeHandle)
             {
@@ -362,7 +360,7 @@ namespace System
 
             public override bool Equals(object? obj)
             {
-                if (!(obj is RuntimeTypeHandleKey other))
+                if (obj is not RuntimeTypeHandleKey other)
                     return false;
 
                 return Equals(other);
@@ -373,7 +371,7 @@ namespace System
             public override int GetHashCode() => TypeHandle.GetHashCode();
         }
 
-        sealed class RuntimeTypeTable : ConcurrentUnifierW<RuntimeTypeHandleKey, RuntimeTypeInfo>
+        sealed class RuntimeTypeTable : ConcurrentUnifierW<RuntimeTypeHandleKey, Type>
         {
             protected sealed override Type Factory(RuntimeTypeHandleKey key)
             {
