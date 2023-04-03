@@ -1,7 +1,12 @@
-﻿using System;
-using System.Runtime.CompilerServices;
+﻿// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
 
-// https://github.com/dotnet/corert/blob/master/src/System.Private.CoreLib/shared/System/Span.cs
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+#pragma warning disable 0809  //warning CS0809: Obsolete member 'Span<T>.Equals(object)' overrides non-obsolete member 'object.Equals(object)'
+#pragma warning disable 8500 // address / sizeof of managed types
 
 namespace System
 {
@@ -10,9 +15,7 @@ namespace System
     /// </summary>
     public readonly ref struct Span<T>
     {
-        /// <summary>A byref or a native ptr.</summary>
-        internal readonly ByReference<T> _pointer;
-        /// <summary>The number of elements this Span contains.</summary>
+        internal readonly ref T _reference;
         private readonly int _length;
 
         /// <summary>
@@ -28,10 +31,11 @@ namespace System
                 this = default;
                 return; // returns default
             }
-            if (!typeof(T).IsValueType && array.GetType() != typeof(T[]))
-                ThrowHelper.ThrowArrayTypeMismatchException();
 
-            _pointer = new ByReference<T>(ref MemoryMarshal.GetArrayDataReference(array));
+            if (!typeof(T).IsValueType && array.GetType() != typeof(T[]))
+                throw new ArrayTypeMismatchException();
+
+            _reference = ref MemoryMarshal.GetArrayDataReference(array);
             _length = array.Length;
         }
 
@@ -42,32 +46,28 @@ namespace System
         /// <param name="array">The target array.</param>
         /// <param name="start">The index at which to begin the span.</param>
         /// <param name="length">The number of items in the span.</param>
-        /// <remarks>Returns default when <paramref name="array"/> is null.</remarks>
-        /// <exception cref="System.ArrayTypeMismatchException">Thrown when <paramref name="array"/> is covariant and array's type is not exactly T[].</exception>
-        /// <exception cref="System.ArgumentOutOfRangeException">
-        /// Thrown when the specified <paramref name="start"/> or end index is not in the range (&lt;0 or &gt;Length).
-        /// </exception>
+        /// <remarks>Returns <see langword="default"/> when <paramref name="array"/> is null.</remarks>
+        /// <exception cref="ArrayTypeMismatchException">Thrown when <paramref name="array"/> is covariant and array's type is not exactly T[].</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when the specified <paramref name="start"/> or end index is not in the range (&lt;0 or &gt;Length).</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Span(T[]? array, int start, int length)
         {
             if (array == null) {
-                if (start != 0 || length != 0)
-                    ThrowHelper.ThrowArgumentOutOfRangeException();
+                if (start != 0)  throw new ArgumentOutOfRangeException(nameof(start), start);
+                if (length != 0) throw new ArgumentOutOfRangeException(nameof(length), length);
+
                 this = default;
                 return; // returns default
             }
-            if (!typeof(T).IsValueType && array.GetType() != typeof(T[]))
-                ThrowHelper.ThrowArrayTypeMismatchException();
-#if TARGET_64BIT
-            // See comment in Span<T>.Slice for how this works.
-            if ((ulong)(uint)start + (ulong)(uint)length > (ulong)(uint)array.Length)
-                ThrowHelper.ThrowArgumentOutOfRangeException();
-#else
-            if ((uint)start > (uint)array.Length || (uint)length > (uint)(array.Length - start))
-                ThrowHelper.ThrowArgumentOutOfRangeException();
-#endif
 
-            _pointer = new ByReference<T>(ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(array), start));
+            if (!typeof(T).IsValueType && array.GetType() != typeof(T[]))
+                throw new ArrayTypeMismatchException();
+
+            // See comment in Span<T>.Slice for how this works.
+            if ((uint)start + (ulong)(uint)length > (uint)array.Length)
+                throw new ArgumentOutOfRangeException("start + length", (uint)start + (ulong)(uint)length);
+
+            _reference = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(array), (nint)(uint)start /* force zero-extension */);
             _length = length;
         }
 
@@ -79,32 +79,43 @@ namespace System
         /// </summary>
         /// <param name="pointer">An unmanaged pointer to memory.</param>
         /// <param name="length">The number of <typeparamref name="T"/> elements the memory contains.</param>
-        /// <exception cref="System.ArgumentException">
-        /// Thrown when <typeparamref name="T"/> is reference type or contains pointers and hence cannot be stored in unmanaged memory.
-        /// </exception>
-        /// <exception cref="System.ArgumentOutOfRangeException">
-        /// Thrown when the specified <paramref name="length"/> is negative.
-        /// </exception>
-        [CLSCompliant(false)]
+        /// <exception cref="ArgumentException">Thrown when <typeparamref name="T"/> is reference type or contains pointers and hence cannot be stored in unmanaged memory.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when the specified <paramref name="length"/> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe Span(void* pointer, int length)
         {
-            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                ThrowHelper.ThrowInvalidTypeWithPointersNotSupported(typeof(T));
-            if (length < 0)
-                ThrowHelper.ThrowArgumentOutOfRangeException();
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>()) {
+                throw new ArgumentException("Cannot use the given type; only value types without pointers or references are supported.");
+            }
 
-            _pointer = new ByReference<T>(ref Unsafe.As<byte, T>(ref *(byte*)pointer));
+            if (length < 0) {
+                throw new ArgumentOutOfRangeException(nameof(length), length);
+            }
+
+            _reference = ref *(T*)pointer;
             _length = length;
         }
 
-        // Constructor for internal use only.
+        /// <summary>
+        /// Creates a new <see cref="Span{T}"/> of length 1 around the specified reference.
+        /// </summary>
+        /// <param name="reference">A reference to data.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal Span(ref T ptr, int length)
+        public Span(ref T reference)
         {
-            Debug.Assert(length >= 0);
+            _reference = ref reference;
+            _length = 1;
+        }
 
-            _pointer = new ByReference<T>(ref ptr);
+        // Constructor for internal use only. It is not safe to expose publicly, and is instead exposed via the unsafe MemoryMarshal.CreateSpan.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal Span(ref T reference, int length)
+        {
+            if(length < 0) {
+                throw new ArgumentOutOfRangeException(nameof(length), length, "'length' was negative.");
+            }
+
+            _reference = ref reference;
             _length = length;
         }
 
@@ -113,17 +124,16 @@ namespace System
         /// </summary>
         /// <param name="index"></param>
         /// <returns></returns>
-        /// <exception cref="System.IndexOutOfRangeException">
-        /// Thrown when index less than 0 or index greater than or equal to Length
-        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">Thrown when index less than 0 or index greater than or equal to Length</exception>
         public ref T this[int index] {
             [Intrinsic]
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            [NonVersionable]
             get {
-                if ((uint)index >= (uint)_length)
-                    ThrowHelper.ThrowIndexOutOfRangeException();
-                return ref Unsafe.Add(ref _pointer.Value, index);
+                if ((uint)index >= (uint)_length) {
+                    throw new IndexOutOfRangeException($"The requested index ({index}) was out of range of the memory span (length {(uint)_length})");
+                }
+
+                return ref Unsafe.Add(ref _reference, (nint)(uint)index /* force zero-extension */);
             }
         }
 
@@ -131,16 +141,16 @@ namespace System
         /// The number of items in the span.
         /// </summary>
         public int Length {
-            [NonVersionable]
+            [Intrinsic]
             get => _length;
         }
 
         /// <summary>
-        /// Returns true if Length is 0.
+        /// Gets a value indicating whether this <see cref="Span{T}"/> is empty.
         /// </summary>
+        /// <value><see langword="true"/> if this span is empty; otherwise, <see langword="false"/>.</value>
         public bool IsEmpty {
-            [NonVersionable]
-            get => 0 >= (uint)_length; // Workaround for https://github.com/dotnet/runtime/issues/10950
+            get => _length == 0;
         }
 
         /// <summary>
@@ -151,25 +161,23 @@ namespace System
 
         /// <summary>
         /// This method is not supported as spans cannot be boxed. To compare two spans, use operator==.
+        /// </summary>
         /// <exception cref="System.NotSupportedException">
         /// Always thrown by this method.
         /// </exception>
-        /// </summary>
-        [Obsolete("Equals() on Span will always throw an exception. Use == instead.")]
-        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Obsolete("Equals() on Span will always throw an exception. Use the equality operator instead.", error: true)]
         public override bool Equals(object? obj) =>
-            throw new NotSupportedException(SR.NotSupported_CannotCallEqualsOnSpan);
+            throw new NotSupportedException("Equals() on Span and ReadOnlySpan is not supported. Use operator== instead.");
 
         /// <summary>
         /// This method is not supported as spans cannot be boxed.
+        /// </summary>
         /// <exception cref="System.NotSupportedException">
         /// Always thrown by this method.
         /// </exception>
-        /// </summary>
-        [Obsolete("GetHashCode() on Span will always throw an exception.")]
-        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Obsolete("GetHashCode() on Span will always throw an exception.", error: true)]
         public override int GetHashCode() =>
-            throw new NotSupportedException(SR.NotSupported_CannotCallGetHashCodeOnSpan);
+            throw new NotSupportedException("GetHashCode() on Span and ReadOnlySpan is not supported.");
 
         /// <summary>
         /// Defines an implicit conversion of an array to a <see cref="Span{T}"/>
@@ -177,29 +185,23 @@ namespace System
         public static implicit operator Span<T>(T[]? array) => new Span<T>(array);
 
         /// <summary>
-        /// Defines an implicit conversion of a <see cref="ArraySegment{T}"/> to a <see cref="Span{T}"/>
-        /// </summary>
-        public static implicit operator Span<T>(ArraySegment<T> segment) =>
-            new Span<T>(segment.Array, segment.Offset, segment.Count);
-
-        /// <summary>
-        /// Returns an empty <see cref="Span{T}"/>
+        /// Returns an empty <see cref="Span{T}"/> object.
         /// </summary>
         public static Span<T> Empty => default;
 
-        /// <summary>Gets an enumerator for this span.</summary>
-        public Enumerator GetEnumerator() => new Enumerator(this);
+        /// <summary>
+        /// Gets an enumerator for this <see cref="Span{T}"/>.
+        /// </summary>
+        public Enumerator GetEnumerator() => new(this);
 
-        /// <summary>Enumerates the elements of a <see cref="Span{T}"/>.</summary>
+        /// <summary>
+        /// Enumerates the elements of a <see cref="Span{T}"/>.
+        /// </summary>
         public ref struct Enumerator
         {
-            /// <summary>The span being enumerated.</summary>
-            private readonly Span<T> _span;
-            /// <summary>The next index to yield.</summary>
-            private int _index;
+            private readonly Span<T> _span; // The span being enumerated.
+            private int _index;             // The next index to yield.
 
-            /// <summary>Initialize the enumerator.</summary>
-            /// <param name="span">The span to enumerate.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal Enumerator(Span<T> span)
             {
@@ -207,7 +209,9 @@ namespace System
                 _index = -1;
             }
 
-            /// <summary>Advances the enumerator to the next element of the span.</summary>
+            /// <summary>
+            /// Advances the enumerator to the next element of the span.
+            /// </summary>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()
             {
@@ -220,7 +224,9 @@ namespace System
                 return false;
             }
 
-            /// <summary>Gets the element at the current position of the enumerator.</summary>
+            /// <summary>
+            /// Gets the element at the current position of the enumerator.
+            /// </summary>
             public ref T Current {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 get => ref _span[_index];
@@ -231,13 +237,14 @@ namespace System
         /// Returns a reference to the 0th element of the Span. If the Span is empty, returns null reference.
         /// It can be used for pinning and is required to support the use of span within a fixed statement.
         /// </summary>
-        [EditorBrowsable(EditorBrowsableState.Never)]
         public ref T GetPinnableReference()
         {
             // Ensure that the native code has just one forward branch that is predicted-not-taken.
             ref T ret = ref Unsafe.NullRef<T>();
-            if (_length != 0)
-                ret = ref _pointer.Value;
+            if (_length != 0) {
+                ret = ref _reference;
+            }
+
             return ref ret;
         }
 
@@ -245,58 +252,24 @@ namespace System
         /// Clears the contents of this span.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Clear()
+        public unsafe void Clear()
         {
-            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>()) {
-                SpanHelpers.ClearWithReferences(ref Unsafe.As<T, IntPtr>(ref _pointer.Value), (nuint)_length * (nuint)(Unsafe.SizeOf<T>() / sizeof(nuint)));
-            } else {
-                SpanHelpers.ClearWithoutReferences(ref Unsafe.As<T, byte>(ref _pointer.Value), (nuint)_length * (nuint)Unsafe.SizeOf<T>());
-            }
+            // TODO: This can be optimized.
+            Platform.ZeroMemory(Unsafe.AsPointer(ref _reference), (uint)_length * (uint)sizeof(T));
         }
 
         /// <summary>
         /// Fills the contents of this span with the given value.
         /// </summary>
-        public void Fill(T value)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public unsafe void Fill(T value)
         {
-            if (Unsafe.SizeOf<T>() == 1) {
-                uint length = (uint)_length;
-                if (length == 0)
-                    return;
-
-                T tmp = value; // Avoid taking address of the "value" argument. It would regress performance of the loop below.
-                Unsafe.InitBlockUnaligned(ref Unsafe.As<T, byte>(ref _pointer.Value), Unsafe.As<T, byte>(ref tmp), length);
+            // TODO: This can be optimized.
+            if(sizeof(T) == 1) {
+                Platform.FillMemory(Unsafe.AsPointer(ref _reference), Unsafe.As<T, byte>(ref value), (ulong)(_length));
             } else {
-                // Do all math as nuint to avoid unnecessary 64->32->64 bit integer truncations
-                nuint length = (uint)_length;
-                if (length == 0)
-                    return;
-
-                ref T r = ref _pointer.Value;
-
-                // TODO: Create block fill for value types of power of two sizes e.g. 2,4,8,16
-
-                nuint elementSize = (uint)Unsafe.SizeOf<T>();
-                nuint i = 0;
-                for (; i < (length & ~(nuint)7); i += 8) {
-                    Unsafe.AddByteOffset<T>(ref r, (i + 0) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 1) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 2) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 3) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 4) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 5) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 6) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 7) * elementSize) = value;
-                }
-                if (i < (length & ~(nuint)3)) {
-                    Unsafe.AddByteOffset<T>(ref r, (i + 0) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 1) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 2) * elementSize) = value;
-                    Unsafe.AddByteOffset<T>(ref r, (i + 3) * elementSize) = value;
-                    i += 4;
-                }
-                for (; i < length; i++) {
-                    Unsafe.AddByteOffset<T>(ref r, i * elementSize) = value;
+                for (int i = 0; i < _length; i++) {
+                    this[i] = value;
                 }
             }
         }
@@ -311,16 +284,17 @@ namespace System
         /// Thrown when the destination Span is shorter than the source Span.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void CopyTo(Span<T> destination)
+        public unsafe void CopyTo(Span<T> destination)
         {
             // Using "if (!TryCopyTo(...))" results in two branches: one for the length
             // check, and one for the result of TryCopyTo. Since these checks are equivalent,
             // we can optimize by performing the check once ourselves then calling Memmove directly.
 
             if ((uint)_length <= (uint)destination.Length) {
-                Buffer.Memmove(ref destination._pointer.Value, ref _pointer.Value, (nuint)_length);
-            } else {
-                ThrowHelper.ThrowArgumentException_DestinationTooShort();
+                Platform.CopyMemory(Unsafe.AsPointer(ref destination._reference), Unsafe.AsPointer(ref _reference), (uint)_length * (uint)sizeof(T));
+            }
+            else {
+                throw new ArgumentException("Destination is too short.");
             }
         }
 
@@ -332,11 +306,11 @@ namespace System
         /// <param name="destination">The span to copy items into.</param>
         /// <returns>If the destination span is shorter than the source span, this method
         /// return false and no data is written to the destination.</returns>
-        public bool TryCopyTo(Span<T> destination)
+        public unsafe bool TryCopyTo(Span<T> destination)
         {
             bool retVal = false;
             if ((uint)_length <= (uint)destination.Length) {
-                Buffer.Memmove(ref destination._pointer.Value, ref _pointer.Value, (nuint)_length);
+                Platform.CopyMemory(Unsafe.AsPointer(ref destination._reference), Unsafe.AsPointer(ref _reference), (uint)_length * (uint)sizeof(T));
                 retVal = true;
             }
             return retVal;
@@ -348,13 +322,13 @@ namespace System
         /// </summary>
         public static bool operator ==(Span<T> left, Span<T> right) =>
             left._length == right._length &&
-            Unsafe.AreSame<T>(ref left._pointer.Value, ref right._pointer.Value);
+            Unsafe.AreSame<T>(ref left._reference, ref right._reference);
 
         /// <summary>
         /// Defines an implicit conversion of a <see cref="Span{T}"/> to a <see cref="ReadOnlySpan{T}"/>
         /// </summary>
         public static implicit operator ReadOnlySpan<T>(Span<T> span) =>
-            new ReadOnlySpan<T>(ref span._pointer.Value, span._length);
+            new ReadOnlySpan<T>(ref span._reference, span._length);
 
         /// <summary>
         /// For <see cref="Span{Char}"/>, returns a new instance of string that represents the characters pointed to by the span.
@@ -363,16 +337,9 @@ namespace System
         public override string ToString()
         {
             if (typeof(T) == typeof(char)) {
-                return new string(new ReadOnlySpan<char>(ref Unsafe.As<T, char>(ref _pointer.Value), _length));
+                return new string(new ReadOnlySpan<char>(ref Unsafe.As<T, char>(ref _reference), _length));
             }
-#if FEATURE_UTF8STRING
-            else if (typeof(T) == typeof(Char8))
-            {
-                // TODO_UTF8STRING: Call into optimized transcoding routine when it's available.
-                return Encoding.UTF8.GetString(new ReadOnlySpan<byte>(ref Unsafe.As<T, byte>(ref _pointer.Value), _length));
-            }
-#endif // FEATURE_UTF8STRING
-            return string.Format("System.Span<{0}>[{1}]", typeof(T).Name, _length);
+            return $"System.Span<{typeof(T).Name}>[{_length}]";
         }
 
         /// <summary>
@@ -385,10 +352,11 @@ namespace System
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Span<T> Slice(int start)
         {
-            if ((uint)start > (uint)_length)
-                ThrowHelper.ThrowArgumentOutOfRangeException();
+            if ((uint)start > (uint)_length) {
+                throw new ArgumentOutOfRangeException(nameof(start), start);
+            }
 
-            return new Span<T>(ref Unsafe.Add(ref _pointer.Value, start), _length - start);
+            return new Span<T>(ref Unsafe.Add(ref _reference, (nint)(uint)start /* force zero-extension */), _length - start);
         }
 
         /// <summary>
@@ -402,36 +370,35 @@ namespace System
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Span<T> Slice(int start, int length)
         {
-#if TARGET_64BIT
             // Since start and length are both 32-bit, their sum can be computed across a 64-bit domain
             // without loss of fidelity. The cast to uint before the cast to ulong ensures that the
             // extension from 32- to 64-bit is zero-extending rather than sign-extending. The end result
             // of this is that if either input is negative or if the input sum overflows past Int32.MaxValue,
             // that information is captured correctly in the comparison against the backing _length field.
             // We don't use this same mechanism in a 32-bit process due to the overhead of 64-bit arithmetic.
-            if ((ulong)(uint)start + (ulong)(uint)length > (ulong)(uint)_length)
-                ThrowHelper.ThrowArgumentOutOfRangeException();
-#else
-            if ((uint)start > (uint)_length || (uint)length > (uint)(_length - start))
-                ThrowHelper.ThrowArgumentOutOfRangeException();
-#endif
-
-            return new Span<T>(ref Unsafe.Add(ref _pointer.Value, start), length);
+            if ((ulong)(uint)start + (ulong)(uint)length > (ulong)(uint)_length) {
+                throw new ArgumentOutOfRangeException("start + length", (ulong)(uint)start + (ulong)(uint)length);
+            }
+            
+            return new Span<T>(ref Unsafe.Add(ref _reference, (nint)(uint)start /* force zero-extension */), length);
         }
 
         /// <summary>
-        /// Copies the contents of this span into a new array.  This heap
-        /// allocates, so should generally be avoided, however it is sometimes
-        /// necessary to bridge the gap with APIs written in terms of arrays.
+        /// Copies the contents of this span into a new array.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T[] ToArray()
+        public unsafe T[] ToArray()
         {
             if (_length == 0)
                 return Array.Empty<T>();
 
             var destination = new T[_length];
-            Buffer.Memmove(ref MemoryMarshal.GetArrayDataReference(destination), ref _pointer.Value, (nuint)_length);
+            Platform.CopyMemory(
+                Unsafe.AsPointer(ref MemoryMarshal.GetArrayDataReference(destination)),
+                Unsafe.AsPointer(ref _reference),
+                (uint)_length
+            );
+
             return destination;
         }
     }

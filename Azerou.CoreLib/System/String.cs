@@ -99,7 +99,6 @@ namespace System
         /// </summary>
         /// <param name="ptr">A pointer to a null-terminated array of Unicode characters.</param>
         public extern unsafe String(char* ptr);
-
         private static unsafe string Ctor(char* ptr)
         {
             int i = 0;
@@ -108,15 +107,16 @@ namespace System
         }
 
         public extern String(IntPtr ptr);
-
-        private static unsafe string Ctor(IntPtr ptr) => Ctor((char*)ptr);
+        private static unsafe string Ctor(IntPtr ptr)
+        {
+            return Ctor((char*)ptr);
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="string"/> class to the Unicode characters indicated in the specified character array.
         /// </summary>
         /// <param name="buf">An array of Unicode characters.</param>
 		public extern String(char[] buf);
-
         private static unsafe string Ctor(char[] buf)
         {
             fixed (char* pBuf = buf) {
@@ -131,7 +131,6 @@ namespace System
         /// <param name="startIndex">The starting position within <paramref name="ptr"/>.</param>
         /// <param name="length">The number of characters within <paramref name="ptr"/> to use.</param>
 		public extern unsafe String(char* ptr, int startIndex, int length);
-
         private static unsafe string Ctor(char* ptr, int index, int length)
         {
             char* start = ptr + index;
@@ -152,7 +151,6 @@ namespace System
         /// <param name="startIndex">The starting position within <paramref name="buf"/>.</param>
         /// <param name="length">The number of characters within <paramref name="buf"/> to use.</param>
 		public extern unsafe String(char[] buf, int startIndex, int length);
-
         private static unsafe string Ctor(char[] buf, int startIndex, int length)
         {
             fixed (char* pBuf = buf) {
@@ -166,7 +164,6 @@ namespace System
         /// <param name="c">A Unicode character.</param>
         /// <param name="count">The number of times <paramref name="c"/> occurs.</param>
         public extern String(char c, int count);
-
         private static unsafe string Ctor(char c, int count)
         {
             var et = EETypePtr.EETypePtrOf<string>();
@@ -182,6 +179,19 @@ namespace System
 
             return s;
         }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="String"/> class to the Unicode characters indicated in the specified read-only span.
+        /// </summary>
+        /// <param name="value">A read-only span of Unicode characters.</param>
+        public extern String(ReadOnlySpan<char> value);
+        private static unsafe string Ctor(ReadOnlySpan<char> value)
+        {
+            fixed(char* ptr = value) {
+                return Ctor(ptr, 0, value.Length);
+            }
+        }
+
 #pragma warning restore 824
 #endregion
 
