@@ -14,7 +14,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.NAOT;
 using Internal.NativeFormat;
-using Internal.Runtime.CompilerServices;
 
 namespace Internal.Runtime
 {

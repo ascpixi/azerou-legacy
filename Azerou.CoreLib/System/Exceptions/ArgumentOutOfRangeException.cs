@@ -19,7 +19,7 @@
         public ArgumentOutOfRangeException(string? message, Exception? innerException) : base(message, innerException) { }
 
         public ArgumentOutOfRangeException(string? paramName, object? actualValue)
-            : base("The argument '" + paramName + "' was out of the range of valid values.", paramName)
+            : base("The argument '" + paramName + "' (" + actualValue?.ToString() ?? "null" + ") was out of the range of valid values.", paramName)
         {
             _actualValue = actualValue;
         }

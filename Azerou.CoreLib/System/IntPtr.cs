@@ -21,7 +21,17 @@ namespace System
         public IntPtr(ulong value) { pointer = (void*)value; }
         public IntPtr(uint value) { pointer = (void*)value; }
 
+        /// <summary>
+        /// Converts the value of this instance to a 64-bit signed integer.
+        /// </summary>
+        /// <returns>A 64-bit signed integer equal to the value of this instance.</returns>
         [Intrinsic] public unsafe long ToInt64() => (long)pointer;
+
+        /// <summary>
+        /// Converts the value of this instance to a pointer to an unspecified type.
+        /// </summary>
+        /// <returns>A pointer to <see cref="void"/>; that is, a pointer to memory containing data of an unspecified type.</returns>
+        [Intrinsic] public unsafe void* ToPointer() => pointer;
 
         public bool Equals(IntPtr ptr) => pointer == ptr.pointer;
 
@@ -52,21 +62,12 @@ namespace System
         [Intrinsic] public static explicit operator long(IntPtr value) => unchecked((long)value.pointer);
         public static explicit operator nuint(IntPtr value) => unchecked((nuint)value.pointer);
         
-        [Intrinsic] public static unsafe bool operator ==(IntPtr value1, IntPtr value2)
-            => value1.pointer == value2.pointer;
-
-        [Intrinsic] public static unsafe bool operator !=(IntPtr value1, IntPtr value2)
-            => value1.pointer != value2.pointer;
-
-        [Intrinsic]
-        public static unsafe IntPtr operator +(IntPtr target, int offset)
-            => new((long)target.pointer + offset);
-
-        public static IntPtr operator +(IntPtr a, uint b)
-			=> new((byte*)a.pointer + b);
-
-		public static IntPtr operator +(IntPtr a, ulong b)
-			=> new((byte*)a.pointer + b);
+        [Intrinsic] public static unsafe bool operator ==(IntPtr value1, IntPtr value2) => value1.pointer == value2.pointer;
+        [Intrinsic] public static bool operator !=(IntPtr value1, IntPtr value2) => value1.pointer != value2.pointer;
+        
+        [Intrinsic]  public static IntPtr operator +(IntPtr target, int offset) => new((long)target.pointer + offset);
+        public static IntPtr operator +(IntPtr a, uint b) => new((byte*)a.pointer + b);
+		public static IntPtr operator +(IntPtr a, ulong b) => new((byte*)a.pointer + b);
 	}
 
     /// <summary>
@@ -97,6 +98,18 @@ namespace System
 
         public string ToPrefixedHexString() => ((ulong)pointer).ToPrefixedHexString();
 
+        /// <summary>
+        /// Converts the value of this instance to a 64-bit signed integer.
+        /// </summary>
+        /// <returns>A 64-bit signed integer equal to the value of this instance.</returns>
+        [Intrinsic] public unsafe long ToInt64() => (long)pointer;
+
+        /// <summary>
+        /// Converts the value of this instance to a pointer to an unspecified type.
+        /// </summary>
+        /// <returns>A pointer to <see cref="void"/>; that is, a pointer to memory containing data of an unspecified type.</returns>
+        [Intrinsic] public unsafe void* ToPointer() => pointer;
+
         public override bool Equals(object? o)
         {
             if (o is not UIntPtr other)
@@ -118,27 +131,13 @@ namespace System
         [Intrinsic] public static explicit operator uint(UIntPtr value) => checked((uint)value.pointer);
 
         public static explicit operator int(UIntPtr value) => checked((int)((long)value.pointer));
-
         public static explicit operator long(UIntPtr value) => (long)value.pointer;
 
-        [Intrinsic]
-        public static unsafe bool operator ==(UIntPtr value1, UIntPtr value2)
-        {
-            return value1.pointer == value2.pointer;
-        }
+        [Intrinsic] public static bool operator ==(UIntPtr value1, UIntPtr value2) => value1.pointer == value2.pointer;
 
-        [Intrinsic]
-        public static unsafe bool operator !=(UIntPtr value1, UIntPtr value2)
-        {
-            return value1.pointer != value2.pointer;
-        }
+        [Intrinsic] public static bool operator !=(UIntPtr value1, UIntPtr value2) => value1.pointer != value2.pointer;
 
-        public static UIntPtr operator +(UIntPtr a, uint b)
-            => new((byte*)a.pointer + b);
-
-        public static UIntPtr operator +(UIntPtr a, ulong b)
-            => new((byte*)a.pointer + b);
-
-        public static explicit operator nuint(IntPtr v) => throw new NotImplementedException();
+        public static UIntPtr operator +(UIntPtr a, uint b) => new((byte*)a.pointer + b);
+        public static UIntPtr operator +(UIntPtr a, ulong b) => new((byte*)a.pointer + b);
     }
 }
