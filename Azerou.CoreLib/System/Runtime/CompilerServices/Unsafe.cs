@@ -20,6 +20,16 @@ namespace System.Runtime.CompilerServices
         public static extern ref T Add<T>(ref T source, int elementOffset);
 
         /// <summary>
+        /// Adds an offset to the given managed pointer.
+        /// </summary>
+        /// <typeparam name="T">The elemental type of the managed pointer.</typeparam>
+        /// <param name="source">The managed pointer to add the offset to.</param>
+        /// <param name="elementOffset">The offset to add.</param>
+        /// <returns>A new managed pointer that reflects the addition of the specified offset to the source pointer.</returns>
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static extern ref T Add<T>(ref T source, IntPtr elementOffset);
+
+        /// <summary>
         /// Reinterprets the given managed pointer as a new managed pointer to a value of type <typeparamref name="TTo"/>.
         /// </summary>
         /// <typeparam name="TFrom">The type of managed pointer to reinterpret.</typeparam>
@@ -98,9 +108,35 @@ namespace System.Runtime.CompilerServices
         /// <param name="byteOffset">The offset to add.</param>
         /// <returns>A new managed pointer that reflects the addition of the specified byte offset to the source pointer.</returns>
         [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static ref T AddByteOffset<T>(ref T source, nuint byteOffset)
+        public static ref T AddByteOffset<T>(ref T source, nuint byteOffset)
         {
             return ref AddByteOffset(ref source, (IntPtr)(void*)byteOffset);
         }
+
+        /// <summary>
+        /// Returns a null managed pointer to a value of type <typeparamref name="T"/>.
+        /// </summary>
+        /// <typeparam name="T">The elemental type of the managed pointer.</typeparam>
+        /// <returns>A null managed pointer to a value of type <typeparamref name="T"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ref T NullRef<T>()
+        {
+            return ref AsRef<T>(null);
+
+            // ldc.i4.0
+            // conv.u
+            // ret
+        }
+
+        /// <summary>
+        /// Determines whether the specified references point to the same location.
+        /// </summary>
+        /// <param name="left">The first managed pointer to compare.</param>
+        /// <param name="right">The second managed pointer to compare.</param>
+        /// <returns><see langword="true"/> if <paramref name="left"/> and <paramref name="right"/> point to the same location; otherwise, <see langword="false"/>.</returns>
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public extern static bool AreSame<T>(ref T left, ref T right);
+
+
     }
 }
