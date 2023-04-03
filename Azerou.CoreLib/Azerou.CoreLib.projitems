@@ -9,7 +9,11 @@
     <Import_RootNamespace>Azerou.CoreLib</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\DispatchResolve.cs" />
+    <Compile Include="..\Azerou.CoreLib\GlobalConstants.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\TransitionBlock.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Collections\DictionaryEntry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\Collections\Generic\LinkedList.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Collections\IDictionary.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Collections\IDictionaryEnumerator.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Collections\Internal\InternalHashTable.cs" />
@@ -22,6 +26,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\CompilerHelpers\SharedCodeHelpers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\CompilerHelpers\StartupCodeHelpers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\CompilerHelpers\ThrowHelpers.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CachedInterfaceDispatch.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CachedInterfaceDispatch.NAOT.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CompilerServices\Unsafe.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\DispatchMap.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\DynamicModule.cs" />
@@ -70,6 +76,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CompilerServices\StaticClassConstructionContext.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\RuntimeExceptionHelpers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\InteropServices\EagerStaticClassConstructionAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\InteropServices\IDynamicInterfaceCastable.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\Classlib.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\PInvokeTransitionFrame.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Text\StringBuilder.cs" />
@@ -103,15 +110,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)System\Nullable.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\ParamArrayAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\RuntimeHandles.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\EHEnum.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\ExInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\ExKind.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\HwExceptionCode.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\PAL_LIMITED_CONTEXT.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\RhEHClause.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\RhEHClauseKind.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\RhEHFrameType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\RhFailFastReason.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\InteropServices\MarshalDirectiveException.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\ClasslibFunctionId.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\CoffNativeCodeManager.cs" />
@@ -163,10 +161,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\NAOTMethodInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\ReaderWriterLock.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\RuntimeInstance.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SList.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\RuntimeExportAttribute.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\StackFrameIterator.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\StackFrameIteratorImpl.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Span.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\String.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Tuple.cs" />

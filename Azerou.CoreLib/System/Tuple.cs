@@ -1,7 +1,12 @@
 ﻿// https://github.com/dotnet/corert/blob/master/src/System.Private.CoreLib/shared/System/Tuple.cs
 
+using System.Text;
+
 namespace System
 {
+    /// <summary>
+    /// This interface is required for types that want to be indexed into by dynamic patterns.
+    /// </summary>
     public interface ITuple
     {
         /// <summary>
@@ -12,9 +17,7 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-#nullable enable
         object? this[int index] { get; }
-#nullable disable
     }
 
     /// <summary>
@@ -22,8 +25,8 @@ namespace System
     /// </summary>
     internal interface ITupleInternal : ITuple
     {
-        //string ToString();
-        //int GetHashCode();
+        string ToString(StringBuilder sb);
+        int GetHashCode(IEqualityComparer comparer);
     }
 
     /// <summary>
