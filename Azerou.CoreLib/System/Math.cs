@@ -23,10 +23,10 @@ namespace System
         /// </summary>
         public const double Tau = 6.2831853071795862;
 
-        private const double log2 = 0.6931471805599453;
-        private const double log2_E = 1.44269504088896;
-        private const double log2_10 = 3.32192809488736;
-        private const double sqrtOf2ByPi = 0.79788456080286535588;
+        const double LogOf2 = 0.6931471805599453;
+        const double Log2OfE = 1.44269504088896;
+        const double Log2Of10 = 3.32192809488736;
+        const double SqrtOf2ByPI = 0.79788456080286535588;
 
         #region x87 Interfacing Function Imports
         // See fmath.asm in Azerou.NativeLib.
@@ -453,14 +453,14 @@ namespace System
         /// </summary>
         /// <param name="d">The number whose logarithm is to be found.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double Log(double d) => Log2(d) / log2_E;
+        public static double Log(double d) => Log2(d) / Log2OfE;
 
         /// <summary>
         /// Returns the base 10 logarithm of a specified number.
         /// </summary>
         /// <param name="d">A number whose logarithm is to be found.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double Log10(double d) => Log2(d) / log2_10;
+        public static double Log10(double d) => Log2(d) / Log2Of10;
 
         /// <summary>
         /// Returns the logarithm of a specified number in a specified base.
@@ -572,11 +572,11 @@ namespace System
                 return 1;
             }
 
-            double k = (int)((d / log2) + 0.5);
-            double z = d - (k * log2);
+            double k = (int)((d / LogOf2) + 0.5);
+            double z = d - (k * LogOf2);
             double numerator = Tan((z / 2) + 1);
             double denominator = Tan(1 - (z / 2));
-            double result = numerator / denominator * sqrtOf2ByPi;
+            double result = numerator / denominator * SqrtOf2ByPI;
 
             return result * TwoToPowerOf(k);
         }

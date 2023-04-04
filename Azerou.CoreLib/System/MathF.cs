@@ -23,10 +23,10 @@ namespace System
         /// </summary>
         public const float Tau = 6.28318548f;
 
-        private const float log2 = 0.6931471805599453f;
-        private const float log2_E = 1.442695f;
-        private const float log2_10 = 3.321928f;
-        private const float sqrtOf2ByPi = 0.79788456080286535588f;
+        const float LogOf2 = 0.6931471805599453f;
+        const float Log2OfE = 1.442695f;
+        const float Log2Of10 = 3.321928f;
+        const float SqrtOf2ByPi = 0.79788456080286535588f;
 
         #region x87 Interfacing Function Imports
         // See fmath.asm in Azerou.NativeLib.
@@ -102,14 +102,14 @@ namespace System
         /// </summary>
         /// <param name="d">The number whose logarithm is to be found.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Log(float d) => Log2(d) / log2_E;
+        public static float Log(float d) => Log2(d) / Log2OfE;
 
         /// <summary>
         /// Returns the base 10 logarithm of a specified number.
         /// </summary>
         /// <param name="d">A number whose logarithm is to be found.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Log10(float d) => Log2(d) / log2_10;
+        public static float Log10(float d) => Log2(d) / Log2Of10;
 
         /// <summary>
         /// Returns the logarithm of a specified number in a specified base.
@@ -221,11 +221,11 @@ namespace System
                 return 1;
             }
 
-            float k = (int)((d / log2) + 0.5);
-            float z = d - (k * log2);
+            float k = (int)((d / LogOf2) + 0.5);
+            float z = d - (k * LogOf2);
             float numerator = Tan((z / 2) + 1);
             float denominator = Tan(1 - (z / 2));
-            float result = numerator / denominator * sqrtOf2ByPi;
+            float result = numerator / denominator * SqrtOf2ByPi;
 
             return result * TwoToPowerOf(k);
         }
