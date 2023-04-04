@@ -19,6 +19,12 @@ namespace System
         [Intrinsic]
         public bool HasFlag(Enum flag)
         {
+            if(TryGetUnboxedValueOfEnumOrInteger(flag, out ulong flagMask)) {
+                if(TryGetUnboxedValueOfEnumOrInteger(this, out ulong self)) {
+                    return (self | flagMask) != 0;
+                }
+            }
+
             return false;
         }
 
@@ -95,7 +101,7 @@ namespace System
         // Reports a ToString failure and returns the fallback string.
         static unsafe string ReportToStringFailAndFallback(Enum o)
         {
-            var addr = (ulong)&o;
+            var addr = (ulong)o.GetObjectPointer();
             Debug.LogWarning("Stringification of enum @ " + addr + " failed. Using the fallback string.");
             return "(unknown)";
         }
