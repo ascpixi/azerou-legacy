@@ -14,37 +14,13 @@ namespace System
     }
 
     /// <summary>
-    /// The ValueTuple types (from arity 0 to 8) comprise the runtime implementation that underlies tuples in C# and struct tuples in F#.
-    /// Aside from created via language syntax, they are most easily created via the ValueTuple.Create factory methods.
-    /// The System.ValueTuple types differ from the System.Tuple types in that:
-    /// - they are structs rather than classes,
-    /// - they are mutable rather than readonly, and
-    /// - their members (such as Item1, Item2, etc) are fields rather than properties.
+    /// Provides static methods for creating value tuples.
     /// </summary>
-    public struct ValueTuple : IValueTupleInternal, ITuple
+    public static class ValueTuple
     {
         /// <summary>
-        /// Returns a value that indicates whether the current <see cref="ValueTuple"/> instance is equal to a specified object.
+        /// Creates a new struct 1-tuple, or singleton.
         /// </summary>
-        /// <param name="obj">The object to compare with this instance.</param>
-        /// <returns><see langword="true"/> if <paramref name="obj"/> is a <see cref="ValueTuple"/>.</returns>
-
-        int ITuple.Length => 0;
-
-        /// <summary>
-        /// Get the element at position <param name="index"/>.
-        /// </summary>
-#nullable enable
-        object? ITuple.this[int index] => null;
-#nullable disable
-        /// <summary>Creates a new struct 0-tuple.</summary>
-        /// <returns>A 0-tuple.</returns>
-        public static ValueTuple Create()
-        {
-            return default;
-        }
-
-        /// <summary>Creates a new struct 1-tuple, or singleton.</summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <param name="item1">The value of the first component of the tuple.</param>
         /// <returns>A 1-tuple (singleton) whose value is (item1).</returns>
@@ -53,7 +29,9 @@ namespace System
             return new(item1);
         }
 
-        /// <summary>Creates a new struct 2-tuple, or pair.</summary>
+        /// <summary>
+        /// Creates a new struct 2-tuple, or pair.
+        /// </summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <typeparam name="T2">The type of the second component of the tuple.</typeparam>
         /// <param name="item1">The value of the first component of the tuple.</param>
@@ -64,7 +42,9 @@ namespace System
             return new(item1, item2);
         }
 
-        /// <summary>Creates a new struct 3-tuple, or triple.</summary>
+        /// <summary>
+        /// Creates a new struct 3-tuple, or triple.
+        /// </summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <typeparam name="T2">The type of the second component of the tuple.</typeparam>
         /// <typeparam name="T3">The type of the third component of the tuple.</typeparam>
@@ -77,7 +57,9 @@ namespace System
             return new(item1, item2, item3);
         }
 
-        /// <summary>Creates a new struct 4-tuple, or quadruple.</summary>
+        /// <summary>
+        /// Creates a new struct 4-tuple, or quadruple.
+        /// </summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <typeparam name="T2">The type of the second component of the tuple.</typeparam>
         /// <typeparam name="T3">The type of the third component of the tuple.</typeparam>
@@ -92,7 +74,9 @@ namespace System
             return new(item1, item2, item3, item4);
         }
 
-        /// <summary>Creates a new struct 5-tuple, or quintuple.</summary>
+        /// <summary>
+        /// Creates a new struct 5-tuple, or quintuple.
+        /// </summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <typeparam name="T2">The type of the second component of the tuple.</typeparam>
         /// <typeparam name="T3">The type of the third component of the tuple.</typeparam>
@@ -109,7 +93,9 @@ namespace System
             return new(item1, item2, item3, item4, item5);
         }
 
-        /// <summary>Creates a new struct 6-tuple, or sextuple.</summary>
+        /// <summary>
+        /// Creates a new struct 6-tuple, or sextuple.
+        /// </summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <typeparam name="T2">The type of the second component of the tuple.</typeparam>
         /// <typeparam name="T3">The type of the third component of the tuple.</typeparam>
@@ -128,7 +114,9 @@ namespace System
             return new ValueTuple<T1, T2, T3, T4, T5, T6>(item1, item2, item3, item4, item5, item6);
         }
 
-        /// <summary>Creates a new struct 7-tuple, or septuple.</summary>
+        /// <summary>
+        /// Creates a new struct 7-tuple, or septuple.
+        /// </summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <typeparam name="T2">The type of the second component of the tuple.</typeparam>
         /// <typeparam name="T3">The type of the third component of the tuple.</typeparam>
@@ -149,7 +137,9 @@ namespace System
             return new(item1, item2, item3, item4, item5, item6, item7);
         }
 
-        /// <summary>Creates a new struct 8-tuple, or octuple.</summary>
+        /// <summary>
+        /// Creates a new struct 8-tuple, or octuple.
+        /// </summary>
         /// <typeparam name="T1">The type of the first component of the tuple.</typeparam>
         /// <typeparam name="T2">The type of the second component of the tuple.</typeparam>
         /// <typeparam name="T3">The type of the third component of the tuple.</typeparam>
@@ -197,9 +187,9 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-#nullable enable
+
         object? ITuple.this[int index] => index != 0 ? null : Item1;
-#nullable disable
+
     }
 
     /// <summary>
@@ -239,9 +229,9 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-#nullable enable
+
         object? ITuple.this[int index] =>
-#nullable disable
+
 
         index switch
         {
@@ -293,11 +283,7 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-#nullable enable
-        object? ITuple.this[int index] =>
-#nullable disable
-
-        index switch
+        object? ITuple.this[int index] => index switch
         {
             0 => Item1,
             1 => Item2,
@@ -355,11 +341,7 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-#nullable enable
-        object? ITuple.this[int index] =>
-#nullable disable
-
-        index switch
+        object? ITuple.this[int index] => index switch
         {
             0 => Item1,
             1 => Item2,
@@ -383,18 +365,22 @@ namespace System
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5}"/> instance's first component.
         /// </summary>
         public T1 Item1;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5}"/> instance's second component.
         /// </summary>
         public T2 Item2;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5}"/> instance's third component.
         /// </summary>
         public T3 Item3;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5}"/> instance's fourth component.
         /// </summary>
         public T4 Item4;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5}"/> instance's fifth component.
         /// </summary>
@@ -425,11 +411,7 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-#nullable enable
-        object? ITuple.this[int index] =>
-#nullable disable
-
-        index switch
+        object? ITuple.this[int index] => index switch
         {
             0 => Item1,
             1 => Item2,
@@ -455,22 +437,27 @@ namespace System
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6}"/> instance's first component.
         /// </summary>
         public T1 Item1;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6}"/> instance's second component.
         /// </summary>
         public T2 Item2;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6}"/> instance's third component.
         /// </summary>
         public T3 Item3;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6}"/> instance's fourth component.
         /// </summary>
         public T4 Item4;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6}"/> instance's fifth component.
         /// </summary>
         public T5 Item5;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6}"/> instance's sixth component.
         /// </summary>
@@ -495,8 +482,6 @@ namespace System
             Item6 = item6;
         }
 
-
-
         /// <summary>
         /// The number of positions in this data structure.
         /// </summary>
@@ -505,12 +490,7 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-
-#nullable enable
-        object? ITuple.this[int index] =>
-#nullable disable
-
-        index switch
+        object? ITuple.this[int index] => index switch
         {
             0 => Item1,
             1 => Item2,
@@ -532,33 +512,38 @@ namespace System
     /// <typeparam name="T5">The type of the tuple's fifth component.</typeparam>
     /// <typeparam name="T6">The type of the tuple's sixth component.</typeparam>
     /// <typeparam name="T7">The type of the tuple's seventh component.</typeparam>
-    /// 
     public struct ValueTuple<T1, T2, T3, T4, T5, T6, T7> : IValueTupleInternal, ITuple
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's first component.
         /// </summary>
         public T1 Item1;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's second component.
         /// </summary>
         public T2 Item2;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's third component.
         /// </summary>
         public T3 Item3;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's fourth component.
         /// </summary>
         public T4 Item4;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's fifth component.
         /// </summary>
         public T5 Item5;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's sixth component.
         /// </summary>
         public T6 Item6;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's seventh component.
         /// </summary>
@@ -593,12 +578,7 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-
-#nullable enable
-        object? ITuple.this[int index] =>
-#nullable disable
-
-        index switch
+        object? ITuple.this[int index] => index switch
         {
             0 => Item1,
             1 => Item2,
@@ -623,36 +603,43 @@ namespace System
     /// <typeparam name="T7">The type of the tuple's seventh component.</typeparam>
     /// <typeparam name="TRest">The type of the tuple's eighth component.</typeparam>
     public struct ValueTuple<T1, T2, T3, T4, T5, T6, T7, TRest> : IValueTupleInternal, ITuple
-    where TRest : struct
+        where TRest : struct
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's first component.
         /// </summary>
         public T1 Item1;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's second component.
         /// </summary>
         public T2 Item2;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's third component.
         /// </summary>
         public T3 Item3;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's fourth component.
         /// </summary>
         public T4 Item4;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's fifth component.
         /// </summary>
         public T5 Item5;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's sixth component.
         /// </summary>
         public T6 Item6;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's seventh component.
         /// </summary>
         public T7 Item7;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7, TRest}"/> instance's eighth component.
         /// </summary>
@@ -693,28 +680,18 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-#nullable enable
         object? ITuple.this[int index]
-#nullable disable
         {
             get {
                 switch (index) {
-                    case 0:
-                        return Item1;
-                    case 1:
-                        return Item2;
-                    case 2:
-                        return Item3;
-                    case 3:
-                        return Item4;
-                    case 4:
-                        return Item5;
-                    case 5:
-                        return Item6;
-                    case 6:
-                        return Item7;
-                    default:
-                        break;
+                    case 0: return Item1;
+                    case 1: return Item2;
+                    case 2: return Item3;
+                    case 3: return Item4;
+                    case 4: return Item5;
+                    case 5: return Item6;
+                    case 6: return Item7;
+                    default: break;
                 }
 
                 return Rest is IValueTupleInternal @internal ? @internal[index - 7] : index == 7 ? Rest : null;
