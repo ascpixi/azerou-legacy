@@ -85,7 +85,7 @@ namespace System
 			}
 		}
 
-#region Constructors
+        #region Constructors
 #pragma warning disable 824
         // These constructors are marked as extern, because they will be swapped by
         // RyuJIT to their String.Ctor(...) counterparts. This is hard-coded in, and
@@ -193,7 +193,7 @@ namespace System
         }
 
 #pragma warning restore 824
-#endregion
+        #endregion
 
         // TODO: remove duplicated method body
         internal static unsafe string CreateBlank(int count)
@@ -208,13 +208,10 @@ namespace System
 
         public override string ToString() => this;
 
-		public override bool Equals(object obj)
+		public override bool Equals(object? obj)
 		{
             if(obj is string utf16)
                 return Equals(utf16);
-
-            if (obj is astring ascii)
-                return Equals(ascii);
 
             return false;
 		}
@@ -232,21 +229,7 @@ namespace System
 			return true;
 		}
 
-        public bool Equals(ASCIIString val)
-        {
-            if (this.Length != val.Length)
-                return false;
-
-            for (int i = 0; i < this.Length; i++) {
-                if (this[i] != (char)val[i])
-                    return false;
-            }
-
-            return true;
-        }
-
 		public static bool operator ==(string a, string b) => a.Equals(b);
-
 		public static bool operator !=(string a, string b) => !a.Equals(b);
 
 		public override int GetHashCode()
@@ -284,7 +267,7 @@ namespace System
         //	return format;
         //}
 
-#region Method Group: Trim
+        #region Method Group: Trim
         /// <summary>
         /// Removes all leading and trailing white-space characters from the current string.
         /// </summary>
@@ -356,9 +339,9 @@ namespace System
                 return new string(ptr, 0, end + 1);
             }
         }
-#endregion
+        #endregion
 
-#region Method Group: StartsWith/EndsWith
+        #region Method Group: StartsWith/EndsWith
         /// <summary>
         /// Determines whether this string instance starts with the specified character.
         /// </summary>
@@ -427,7 +410,7 @@ namespace System
 
             return true;
         }
-#endregion
+        #endregion
 
         /// <summary>
         /// Determines whether the specified string is <see langword="null"/> or an empty string.
@@ -581,111 +564,5 @@ namespace System
 
             return filtered;
         }
-    }
-
-    /// <summary>
-    /// Represents a character as a UTF-16 code unit.
-    /// </summary>
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Char
-    {
-        private char _value;
-
-        /// <summary>
-        /// Represents the largest possible value of a <see cref="char"/>.
-        /// </summary>
-        public const char MaxValue = (char)0xFFFF;
-
-        /// <summary>
-        /// Represents the smallest possible value of a <see cref="char"/>.
-        /// </summary>
-        public const char MinValue = (char)0x00;
-
-        public override string ToString()
-        {
-            var r = " ";
-            r._firstChar = this;
-            return r;
-        }
-
-        /// <summary>
-        /// Indicates whether the specified Unicode character is categorized as an uppercase letter.
-        /// </summary>
-        /// <param name="c">The Unicode character to evaluate.</param>
-        /// <returns><see langword="true"/> if <paramref name="c"/> is an uppercase letter; otherwise, <see langword="false"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsUpper(char c) => c is >= 'A' and <= 'Z';
-
-        /// <summary>
-        /// Indicates whether the specified Unicode character is categorized as a lowercase letter.
-        /// </summary>
-        /// <param name="c">The Unicode character to evaluate.</param>
-        /// <returns><see langword="true"/> if <paramref name="c"/> is an lowercase letter; otherwise, <see langword="false"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsLower(char c) => c is >= 'a' and <= 'z';
-
-        /// <summary>
-        /// Indicates whether the specified Unicode character is categorized as a decimal digit.
-        /// </summary>
-        /// <param name="c">The Unicode character to evaluate.</param>
-        /// <returns><see langword="true"/> if <paramref name="c"/> is a decimal digit; otherwise, <see langword="false"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsDigit(char c) => c is >= '0' and <= '9';
-
-        /// <summary>
-        /// Indicates whether a Unicode character is categorized as a Unicode letter.
-        /// </summary>
-        /// <param name="c">The Unicode character to evaluate.</param>
-        /// <returns><see langword="true"/> if <paramref name="c"/> is a letter; otherwise, <see langword="false"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsLetter(char c) => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z');
-
-        /// <summary>
-        /// Determines if the specified Unicode character is categorized as an alphanumeric character.
-        /// </summary>
-        /// <param name="c">The Unicode character to evaluate.</param>
-        /// <returns><see langword="true"/> if <paramref name="c"/> is an alphanumeric character; otherwise, <see langword="false"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsAlphaNumeric(char c) => IsLetter(c) || IsDigit(c);
-
-        /// <summary>
-        /// Converts the value of a Unicode character to its uppercase equivalent.
-        /// </summary>
-        /// <param name="c">The Unicode character to convert.</param>
-        /// <returns>The uppercase equivalent of <paramref name="c"/>, or the unchanged value of <paramref name="c"/> if <paramref name="c"/> is already uppercase, has no uppercase equivalent, or is not alphabetic.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static char ToUpper(char c)
-        {
-            if(IsLower(c)) {
-                return (char)(c - ('a' - 'A'));
-            }
-
-            return c;
-        }
-
-        /// <summary>
-        /// Converts the value of a Unicode character to its lowercase equivalent.
-        /// </summary>
-        /// <param name="c">The Unicode character to convert.</param>
-        /// <returns>The lowercase equivalent of <paramref name="c"/>, or the unchanged value of <paramref name="c"/> if <paramref name="c"/> is already lowercase, has no lowercase equivalent, or is not alphabetic.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static char ToLower(char c)
-        {
-            if (IsUpper(c)) {
-                return (char)(c + ('a' - 'A'));
-            }
-
-            return c;
-        }
-
-        /// <summary>
-        /// Determines if the specified Unicode character is categorized as white space.
-        /// </summary>
-        /// <param name="c">The Unicode character to evaluate.</param>
-        /// <returns><see langword="true"/> if <paramref name="c"/> is a white space character; otherwise, <see langword="false"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsWhitespace(char c) => c is ' ' or '\n' or '\r' or '\t';
-
-        public static unsafe explicit operator string(char c) => c.ToString();
     }
 }
