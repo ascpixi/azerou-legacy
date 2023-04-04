@@ -56,10 +56,6 @@ namespace Azerou.Memory.ARC
 
         public EjectAction ReleaseReferences(uint count)
         {
-            // A decrement-release + an acquire fence is recommended by Boost's documentation:
-            // https://www.boost.org/doc/libs/1_57_0/doc/html/atomic/usage_examples.html
-            // Alternatively, an acquire-release decrement would work, but might be less efficient since the
-            // acquire is only relevant if the decrement zeros the counter.
             if(refCnt.Decrement(count)) {
                 // acquire fence here
 
