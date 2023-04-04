@@ -8,14 +8,31 @@ using System.Runtime.InteropServices;
 
 namespace System
 {
+    // The memory layout of a CLR heap-allocated object is as follows:
+    //      ┌─ Bytes ──┬── Description ───────────────────────────┐
+    //  -8  │  4       │   Padding                                │
+    //  -4  │  4       │   Sync block (syncblk); used for locks   │
+    //   0  │  8       │   Method table (EEType) pointer          │ < object reference
+    //   8  │  n       │   Object data, dependent on the type     │
+    //      └─────────────────────────────────────────────────────┘
+    // Please note that Azerou also allocates a small header before this data,
+    // that contains information required for CDRC. The amount of bytes allocated
+    // for each object is determined using a runtime import.
+
     /// <summary>
     /// Supports all classes in the .NET class hierarchy and provides low-level services to derived classes. This is the ultimate base class of all .NET classes; it is the root of the type hierarchy.
     /// </summary>
     public unsafe class Object
     {
         // The layout of object is a contract with the compiler.
+        /// <summary>
+        /// The method table of the object.
+        /// </summary>
         internal EEType* ObjEEType;
 
+        /// <summary>
+        /// A managed pointer to the method table.
+        /// </summary>
         internal EETypePtr ObjEETypePointer => new(ObjEEType);
 
         /// <summary>
