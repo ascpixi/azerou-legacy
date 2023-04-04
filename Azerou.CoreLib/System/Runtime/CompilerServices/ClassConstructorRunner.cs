@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 
 namespace System.Runtime.CompilerServices
 {
+    // Compiler reference in: https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/tools/aot/ILCompiler.Compiler/Compiler/PreinitializationManager.cs#L20
     // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Test.CoreLib/src/System/Runtime/CompilerServices/ClassConstructorRunner.cs
     internal static class ClassConstructorRunner
     {
