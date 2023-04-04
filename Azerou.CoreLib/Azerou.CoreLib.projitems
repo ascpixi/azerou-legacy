@@ -28,6 +28,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\CompilerHelpers\ThrowHelpers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CachedInterfaceDispatch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CachedInterfaceDispatch.NAOT.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\ReadOnlySpan.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CompilerServices\RuntimeFeature.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\CompilerServices\Unsafe.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\DispatchMap.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Internal\Runtime\DynamicModule.cs" />
@@ -77,6 +79,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\ExceptionHandling\RuntimeExceptionHelpers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\InteropServices\EagerStaticClassConstructionAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\InteropServices\IDynamicInterfaceCastable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\InteropServices\InAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\InteropServices\MemoryMarshal.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\Classlib.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\PInvokeTransitionFrame.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Text\StringBuilder.cs" />
@@ -118,14 +122,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\GC\GCInfoToken.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\GC\ReturnKind.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\ReadyToRun\ReadyToRunHeader.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\SEHExceptionDisposition.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\SEHExceptionRecord.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\SEHExceptionRoutine.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\SEHUnwindCode.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\SEHUnwindInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\SEHUnwindInfoFlags.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\SEHUnwindOpCode.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\StructuredExceptionHandling.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\TypeManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\UnmanagedType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Runtime\RuntimeExports.cs" />
@@ -166,9 +162,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)System\String.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\Tuple.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)System\ValueTuple.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)System\Runtime\NAOT\SEH\readme.md" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="$(MSBuildThisFileDirectory)Internal\Runtime\CompilerServices\" />
