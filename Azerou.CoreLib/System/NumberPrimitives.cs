@@ -134,6 +134,26 @@ namespace System
         public const uint MaxValue = (uint)0xffffffff;
         public const uint MinValue = 0;
 
+        /// <summary>
+        /// Rotates the integer value left by the specified number of bits.
+        /// Similar in behavior to the x86 instruction ROL.
+        /// </summary>
+        /// <param name="offset">The number of bits to rotate by.
+        /// Any value outside the range [0..31] is treated as congruent mod 32.</param>
+        /// <returns>The rotated value.</returns>
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public uint RotateLeft(int offset) => (this << offset) | (this >> (32 - offset));
+
+        /// <summary>
+        /// Rotates the integer value right by the specified number of bits.
+        /// Similar in behavior to the x86 instruction ROR.
+        /// </summary>
+        /// <param name="offset">The number of bits to rotate by.
+        /// Any value outside the range [0..31] is treated as congruent mod 32.</param>
+        /// <returns>The rotated value.</returns>
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public uint RotateRight(int offset) => (this >> offset) | (this << (32 - offset));
+
         public bool Equals(uint other) => this == other;
 
         public override bool Equals(object? obj)
@@ -193,6 +213,27 @@ namespace System
 
         public const ulong MaxValue = (ulong)0xffffffffffffffffL;
         public const ulong MinValue = 0;
+
+        /// <summary>
+        /// Rotates the integer value left by the specified number of bits.
+        /// Similar in behavior to the x86 instruction ROL.
+        /// </summary>
+        /// <param name="value">The value to rotate.</param>
+        /// <param name="offset">The number of bits to rotate by.
+        /// Any value outside the range [0..63] is treated as congruent mod 64.</param>
+        /// <returns>The rotated value.</returns>
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public ulong RotateLeft(int offset) => (this << offset) | (this >> (64 - offset));
+
+        /// <summary>
+        /// Rotates the integer value right by the specified number of bits.
+        /// Similar in behavior to the x86 instruction ROR.
+        /// </summary>
+        /// <param name="offset">The number of bits to rotate by.
+        /// Any value outside the range [0..63] is treated as congruent mod 64.</param>
+        /// <returns>The rotated value.</returns>
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public ulong RotateRight(int offset) => (this >> offset) | (this << (64 - offset));
 
         public bool Equals(ulong other) => this == other;
 

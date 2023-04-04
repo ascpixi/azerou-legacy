@@ -1,4 +1,6 @@
-﻿using System;
+﻿#pragma warning disable CA2231 // Implement the equality operators (we cannot do that on primitives)
+
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
