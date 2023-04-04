@@ -9,9 +9,7 @@
     <Import_RootNamespace>Azerou.CoreLib</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- NOTE: Please ensure that only wildcards are included - there shouldn't be any explicit includes for single files. -->
     <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="$(MSBuildThisFileDirectory)Internal\Runtime\CompilerServices\" />
   </ItemGroup>
 </Project>
