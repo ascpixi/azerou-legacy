@@ -5,92 +5,55 @@ namespace System
     /// <summary>
     /// Represents a delegate, which is a data structure that refers to a static method or to a class instance and an instance method of that class.
     /// </summary>
+    // https://github.com/bflattened/bflat/blob/master/src/zerolib/System/Delegate.cs
     // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/System.Private.CoreLib/src/System/Delegate.cs#L16
-    public abstract class Delegate
+    public abstract class Delegate : IEquatable<Delegate>
 	{
-        internal object m_firstParameter;
-        internal object m_helperObject;
-        internal IntPtr m_extraFunctionPointerOrData;
-        internal IntPtr m_functionPointer;
+#pragma warning disable CS8618 // Non-nullable field must contain a non-null value - the compiler will fill in these fields
+        internal object _firstParameter;
+        internal object _helperObject;
+        internal nint _extraFunctionPointerOrData;
+        internal IntPtr _functionPointer;
+#pragma warning restore CS8618
 
-        // WARNING: These constants are also declared in System.Private.TypeLoader\Internal\Runtime\TypeLoader\CallConverterThunk.cs
-        // Do not change their values without updating the values in the calling convention converter component
-        private protected const int MulticastThunk = 0;
-        private protected const int ClosedStaticThunk = 1;
-        private protected const int OpenStaticThunk = 2;
-        private protected const int ClosedInstanceThunkOverGenericMethod = 3; // This may not exist
-        private protected const int OpenInstanceThunk = 4;        // This may not exist
-        private protected const int ObjectArrayThunk = 5;         // This may not exist
+        #region IL transformer methods
+        // These methods have to be defined for the compiler.
+        private void InitializeClosedStaticThunk(object firstParameter, IntPtr functionPointer, IntPtr functionPointerThunk)
+        {
+            _extraFunctionPointerOrData = functionPointer;
+            _helperObject = firstParameter;
+            _functionPointer = functionPointerThunk;
+            _firstParameter = this;
+        }
 
-        // This function is known to the IL Transformer.
+        private void InitializeOpenStaticThunk(object firstParameter, IntPtr functionPointer, IntPtr functionPointerThunk)
+        {
+            _firstParameter = this;
+            _functionPointer = functionPointerThunk;
+            _extraFunctionPointerOrData = functionPointer;
+        }
+
         private void InitializeClosedInstance(object firstParameter, IntPtr functionPointer)
         {
-            if (firstParameter is null)
-                throw new ArgumentException("Delegate to an instance method cannot have null 'this'.");
-
-            m_functionPointer = functionPointer;
-            m_firstParameter = firstParameter;
+            _functionPointer = functionPointer;
+            _firstParameter = firstParameter;
         }
-
-        // This function is known to the IL Transformer.
-        private void InitializeClosedInstanceSlow(object firstParameter, IntPtr functionPointer)
-        {
-            // This method is like InitializeClosedInstance, but it handles ALL cases. In particular, it handles generic method with fun function pointers.
-
-            if (firstParameter is null)
-                throw new ArgumentException("Delegate to an instance method cannot have null 'this'.");
-
-            if (!FunctionPointerOps.IsGenericMethodPointer(functionPointer))
-            {
-                m_functionPointer = functionPointer;
-                m_firstParameter = firstParameter;
-            }
-            else
-            {
-                m_firstParameter = this;
-                m_functionPointer = GetThunk(ClosedInstanceThunkOverGenericMethod);
-                m_extraFunctionPointerOrData = functionPointer;
-                m_helperObject = firstParameter;
-            }
-        }
-
-// TODO: Virtual delegate support
-#if false
-        // This function is known to the compiler.
-        // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/tools/aot/ILCompiler.Compiler/Compiler/DelegateCreationInfo.cs#L251
-        private void InitializeClosedInstanceWithGVMResolution(object firstParameter, RuntimeMethodHandle tokenOfGenericVirtualMethod)
-        {
-            if (firstParameter is null)
-                throw new NullReferenceException();
-
-            // TODO: 
-            IntPtr functionResolution = TypeLoaderExports.GVMLookupForSlot(firstParameter, tokenOfGenericVirtualMethod);
-
-            if (functionResolution == IntPtr.Zero)
-            {
-                // TODO! What to do when GVM resolution fails. Should never happen
-                throw new InvalidOperationException();
-            }
-            if (!FunctionPointerOps.IsGenericMethodPointer(functionResolution))
-            {
-                m_functionPointer = functionResolution;
-                m_firstParameter = firstParameter;
-            }
-            else
-            {
-                m_firstParameter = this;
-                m_functionPointer = GetThunk(ClosedInstanceThunkOverGenericMethod);
-                m_extraFunctionPointerOrData = functionResolution;
-                m_helperObject = firstParameter;
-            }
-
-            return;
-        }
-#endif
+        #endregion
 
         public override int GetHashCode()
         {
-            return GetType().GetHashCode();
+            return HashCode.Combine(_firstParameter, _functionPointer);
+        }
+
+        public override bool Equals(object? o) => o is Delegate other && Equals(other);
+
+        public bool Equals(Delegate? other)
+        {
+            if (other == null)
+                return false;
+
+            return _firstParameter.Equals(other._firstParameter) &&
+                   _functionPointer == other._functionPointer;
         }
     }
 
