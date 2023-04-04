@@ -167,7 +167,7 @@ namespace System
     /// Represents a 1-tuple, or singleton, as a value type.
     /// </summary>
     /// <typeparam name="T1">The type of the tuple's only component.</typeparam>
-    public struct ValueTuple<T1> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1>>
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1}"/> instance's first component.
@@ -182,14 +182,19 @@ namespace System
         {
             Item1 = item1;
         }
+
         int ITuple.Length => 1;
 
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-
         object? ITuple.this[int index] => index != 0 ? null : Item1;
 
+        public override string ToString() => $"({Item1})";
+        public override int GetHashCode() => Item1?.GetHashCode() ?? 0;
+        public override bool Equals(object? o) => o is ValueTuple<T1> other && Equals(other);
+        public bool Equals(ValueTuple<T1> other) =>
+            other.Item1?.Equals(Item1) ?? Item1 == null;
     }
 
     /// <summary>
@@ -198,7 +203,7 @@ namespace System
     /// <typeparam name="T1">The type of the tuple's first component.</typeparam>
     /// <typeparam name="T2">The type of the tuple's second component.</typeparam>
     [StructLayout(LayoutKind.Auto)]
-    public struct ValueTuple<T1, T2> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1, T2> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1, T2>>
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2}"/> instance's first component.
@@ -229,16 +234,19 @@ namespace System
         /// <summary>
         /// Get the element at position <param name="index"/>.
         /// </summary>
-
-        object? ITuple.this[int index] =>
-
-
-        index switch
+        object? ITuple.this[int index] => index switch
         {
             0 => Item1,
             1 => Item2,
             _ => null,
         };
+
+        public override string ToString() => $"({Item1}, {Item2})";
+        public override int GetHashCode() => HashCode.Combine(Item1, Item2);
+        public override bool Equals(object? o) => o is ValueTuple<T1, T2> other && Equals(other);
+        public bool Equals(ValueTuple<T1, T2> other) =>
+            (other.Item1?.Equals(Item1) ?? Item1 == null) &&
+            (other.Item2?.Equals(Item2) ?? Item2 == null);
     }
 
     /// <summary>
@@ -247,16 +255,18 @@ namespace System
     /// <typeparam name="T1">The type of the tuple's first component.</typeparam>
     /// <typeparam name="T2">The type of the tuple's second component.</typeparam>
     /// <typeparam name="T3">The type of the tuple's third component.</typeparam>
-    public struct ValueTuple<T1, T2, T3> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1, T2, T3> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1, T2, T3>>
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3}"/> instance's first component.
         /// </summary>
         public T1 Item1;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3}"/> instance's second component.
         /// </summary>
         public T2 Item2;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3}"/> instance's third component.
         /// </summary>
@@ -290,6 +300,14 @@ namespace System
             2 => Item3,
             _ => null,
         };
+
+        public override string ToString() => $"({Item1}, {Item2}, {Item3})";
+        public override int GetHashCode() => HashCode.Combine(Item1, Item2, Item3);
+        public override bool Equals(object? o) => o is ValueTuple<T1, T2, T3> other && Equals(other);
+        public bool Equals(ValueTuple<T1, T2, T3> other) =>
+            (other.Item1?.Equals(Item1) ?? Item1 == null) &&
+            (other.Item2?.Equals(Item2) ?? Item2 == null) &&
+            (other.Item3?.Equals(Item3) ?? Item3 == null);
     }
 
     /// <summary>
@@ -299,20 +317,23 @@ namespace System
     /// <typeparam name="T2">The type of the tuple's second component.</typeparam>
     /// <typeparam name="T3">The type of the tuple's third component.</typeparam>
     /// <typeparam name="T4">The type of the tuple's fourth component.</typeparam>
-    public struct ValueTuple<T1, T2, T3, T4> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1, T2, T3, T4> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1, T2, T3, T4>>
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4}"/> instance's first component.
         /// </summary>
         public T1 Item1;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4}"/> instance's second component.
         /// </summary>
         public T2 Item2;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4}"/> instance's third component.
         /// </summary>
         public T3 Item3;
+
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4}"/> instance's fourth component.
         /// </summary>
@@ -349,6 +370,15 @@ namespace System
             3 => Item4,
             _ => null,
         };
+
+        public override string ToString() => $"({Item1}, {Item2}, {Item3}, {Item4})";
+        public override int GetHashCode() => HashCode.Combine(Item1, Item2, Item3, Item4);
+        public override bool Equals(object? o) => o is ValueTuple<T1, T2, T3, T4> other && Equals(other);
+        public bool Equals(ValueTuple<T1, T2, T3, T4> other) =>
+            (other.Item1?.Equals(Item1) ?? Item1 == null) &&
+            (other.Item2?.Equals(Item2) ?? Item2 == null) &&
+            (other.Item3?.Equals(Item3) ?? Item3 == null) &&
+            (other.Item4?.Equals(Item4) ?? Item4 == null);
     }
 
     /// <summary>
@@ -359,7 +389,7 @@ namespace System
     /// <typeparam name="T3">The type of the tuple's third component.</typeparam>
     /// <typeparam name="T4">The type of the tuple's fourth component.</typeparam>
     /// <typeparam name="T5">The type of the tuple's fifth component.</typeparam>
-    public struct ValueTuple<T1, T2, T3, T4, T5> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1, T2, T3, T4, T5> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1, T2, T3, T4, T5>>
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5}"/> instance's first component.
@@ -420,6 +450,16 @@ namespace System
             4 => Item5,
             _ => null,
         };
+
+        public override string ToString() => $"({Item1}, {Item2}, {Item3}, {Item4}, {Item5})";
+        public override int GetHashCode() => HashCode.Combine(Item1, Item2, Item3, Item4, Item5);
+        public override bool Equals(object? o) => o is ValueTuple<T1, T2, T3, T4, T5> other && Equals(other);
+        public bool Equals(ValueTuple<T1, T2, T3, T4, T5> other) =>
+            (other.Item1?.Equals(Item1) ?? Item1 == null) &&
+            (other.Item2?.Equals(Item2) ?? Item2 == null) &&
+            (other.Item3?.Equals(Item3) ?? Item3 == null) &&
+            (other.Item4?.Equals(Item4) ?? Item4 == null) &&
+            (other.Item5?.Equals(Item5) ?? Item5 == null);
     }
 
     /// <summary>
@@ -431,7 +471,7 @@ namespace System
     /// <typeparam name="T4">The type of the tuple's fourth component.</typeparam>
     /// <typeparam name="T5">The type of the tuple's fifth component.</typeparam>
     /// <typeparam name="T6">The type of the tuple's sixth component.</typeparam>
-    public struct ValueTuple<T1, T2, T3, T4, T5, T6> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1, T2, T3, T4, T5, T6> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1, T2, T3, T4, T5, T6>>
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6}"/> instance's first component.
@@ -500,6 +540,17 @@ namespace System
             5 => Item6,
             _ => null,
         };
+
+        public override string ToString() => $"({Item1}, {Item2}, {Item3}, {Item4}, {Item5}, {Item6})";
+        public override int GetHashCode() => HashCode.Combine(Item1, Item2, Item3, Item4, Item5, Item6);
+        public override bool Equals(object? o) => o is ValueTuple<T1, T2, T3, T4, T5, T6> other && Equals(other);
+        public bool Equals(ValueTuple<T1, T2, T3, T4, T5, T6> other) =>
+            (other.Item1?.Equals(Item1) ?? Item1 == null) &&
+            (other.Item2?.Equals(Item2) ?? Item2 == null) &&
+            (other.Item3?.Equals(Item3) ?? Item3 == null) &&
+            (other.Item4?.Equals(Item4) ?? Item4 == null) &&
+            (other.Item5?.Equals(Item5) ?? Item5 == null) &&
+            (other.Item6?.Equals(Item6) ?? Item6 == null);
     }
 
     /// <summary>
@@ -512,7 +563,7 @@ namespace System
     /// <typeparam name="T5">The type of the tuple's fifth component.</typeparam>
     /// <typeparam name="T6">The type of the tuple's sixth component.</typeparam>
     /// <typeparam name="T7">The type of the tuple's seventh component.</typeparam>
-    public struct ValueTuple<T1, T2, T3, T4, T5, T6, T7> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1, T2, T3, T4, T5, T6, T7> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1, T2, T3, T4, T5, T6, T7>>
     {
         /// <summary>
         /// The current <see cref="ValueTuple{T1, T2, T3, T4, T5, T6, T7}"/> instance's first component.
@@ -589,6 +640,18 @@ namespace System
             6 => Item7,
             _ => null,
         };
+
+        public override string ToString() => $"({Item1}, {Item2}, {Item3}, {Item4}, {Item5}, {Item6}, {Item7})";
+        public override int GetHashCode() => HashCode.Combine(Item1, Item2, Item3, Item4, Item5, Item6, Item7);
+        public override bool Equals(object? o) => o is ValueTuple<T1, T2, T3, T4, T5, T6, T7> other && Equals(other);
+        public bool Equals(ValueTuple<T1, T2, T3, T4, T5, T6, T7> other) =>
+            (other.Item1?.Equals(Item1) ?? Item1 == null) &&
+            (other.Item2?.Equals(Item2) ?? Item2 == null) &&
+            (other.Item3?.Equals(Item3) ?? Item3 == null) &&
+            (other.Item4?.Equals(Item4) ?? Item4 == null) &&
+            (other.Item5?.Equals(Item5) ?? Item5 == null) &&
+            (other.Item6?.Equals(Item6) ?? Item6 == null) &&
+            (other.Item7?.Equals(Item7) ?? Item7 == null);
     }
 
     /// <summary>
@@ -602,7 +665,7 @@ namespace System
     /// <typeparam name="T6">The type of the tuple's sixth component.</typeparam>
     /// <typeparam name="T7">The type of the tuple's seventh component.</typeparam>
     /// <typeparam name="TRest">The type of the tuple's eighth component.</typeparam>
-    public struct ValueTuple<T1, T2, T3, T4, T5, T6, T7, TRest> : IValueTupleInternal, ITuple
+    public struct ValueTuple<T1, T2, T3, T4, T5, T6, T7, TRest> : IValueTupleInternal, ITuple, IEquatable<ValueTuple<T1, T2, T3, T4, T5, T6, T7, TRest>>
         where TRest : struct
     {
         /// <summary>
@@ -697,5 +760,18 @@ namespace System
                 return Rest is IValueTupleInternal @internal ? @internal[index - 7] : index == 7 ? Rest : null;
             }
         }
+
+        public override string ToString() => $"({Item1}, {Item2}, {Item3}, {Item4}, {Item5}, {Item6}, {Item7}, {Rest})";
+        public override int GetHashCode() => HashCode.Combine(Item1, Item2, Item3, Item4, Item5, Item6, Item7, Rest);
+        public override bool Equals(object? o) => o is ValueTuple<T1, T2, T3, T4, T5, T6, T7, TRest> other && Equals(other);
+        public bool Equals(ValueTuple<T1, T2, T3, T4, T5, T6, T7, TRest> other) =>
+            (other.Item1?.Equals(Item1) ?? Item1 == null) &&
+            (other.Item2?.Equals(Item2) ?? Item2 == null) &&
+            (other.Item3?.Equals(Item3) ?? Item3 == null) &&
+            (other.Item4?.Equals(Item4) ?? Item4 == null) &&
+            (other.Item5?.Equals(Item5) ?? Item5 == null) &&
+            (other.Item6?.Equals(Item6) ?? Item6 == null) &&
+            (other.Item7?.Equals(Item7) ?? Item7 == null) &&
+            other.Rest.Equals(Rest);
     }
 }
