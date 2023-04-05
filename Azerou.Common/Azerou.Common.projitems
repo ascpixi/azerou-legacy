@@ -9,48 +9,7 @@
     <Import_RootNamespace>Azerou.Common</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PECoffCharacteristics.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PECoffHeader.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PEDataDirectory.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PEDllCharacteristics.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PEMachineType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PEOptionalHeader.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PERuntimeFunction.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PESectionHeader.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)PE\PESubsystem.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIAllocateType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIBootServices.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFICapsuleHeader.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIConfigurationTable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIEvent.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIGuid.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIHandle.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIInputKey.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIInterfaceType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFILoadOption.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFILocateSearchType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIMemoryDescriptor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIMemoryType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIOpenProtocolInformationEntry.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIResetType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIRuntimeServices.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFIStatus.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFISystemTable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFITableHeader.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFITime.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFITimeCapabilities.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\EFITimerDelay.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\IO\EFIFileAttribute.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\IO\EFIFileInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\IO\EFIFileIOToken.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\IO\EFIFileMode.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\IO\EFIFileProtocol.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\Protocols\EFIConsoleColor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\Protocols\EFIDevicePathProtocol.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\Protocols\EFIGraphicsOutputProtocol.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\Protocols\EFILoadedImageProtocol.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\Protocols\EFISimpleFileSystemProtocol.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\Protocols\EFISimpleTextInputProtocol.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)UEFI\Protocols\EFISimpleTextOutputProtocol.cs" />
+    <!-- NOTE: Please ensure that only wildcards are included - there shouldn't be any explicit includes for single files. -->
+    <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" />
   </ItemGroup>
 </Project>
