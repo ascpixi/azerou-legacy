@@ -19,6 +19,8 @@ namespace System.Threading
         volatile static uint lockAllocNextTicket = 0;       // the next available ticket for lock allocation
         volatile static uint lockAllocTicketCanAlloc = 0;   // the ticket that can allocate a lock
 
+        // TODO: Update this to use syncblk
+
         sealed class ThreadObjectLock
         {
             /// <summary>
