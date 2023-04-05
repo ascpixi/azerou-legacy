@@ -158,6 +158,23 @@ namespace System
         public unsafe bool IsClass => !GetEEType()->IsInterface && !GetEEType()->IsValueType;
 
         /// <summary>
+        /// Gets a value indicating whether the current <see cref="Type"/> represents an enumeration.
+        /// </summary>
+        // Implementation taken from https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/System.Private.CoreLib/src/System/EETypePtr.cs#L170
+        public unsafe bool IsEnum {
+            get {
+                // Q: When is an enum type a constructed generic type?
+                // A: When it's nested inside a generic type.
+                if (!IsDefType)
+                    return false;
+
+                // Generic type definitions that return true for IsPrimitive are type definitions of generic enums.
+                // Otherwise check the base type.
+                return (IsGenericTypeDefinition && IsPrimitive) || GetEEType()->BaseType == EETypePtr.EETypePtrOf<Enum>().Pointer;
+            }
+        }
+
+        /// <summary>
         /// Gets a value indicating whether the current type is a generic type.
         /// </summary>
         public unsafe bool IsGenericType => GetEEType()->IsGeneric;
@@ -287,6 +304,8 @@ namespace System
         }
         #endregion
         #endregion
+
+        internal unsafe bool IsDefType => !GetEEType()->IsParameterizedType;
 
         /// <summary>
         /// Gets the type referenced by the specified type handle.
