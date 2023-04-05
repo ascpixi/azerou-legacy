@@ -1,6 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Internal.Runtime.CompilerServices;
 
@@ -34,48 +35,40 @@ namespace Internal.Runtime
             get {
                 return _standardEntryCount;
             }
-#if TYPE_LOADER_IMPLEMENTATION
             set
             {
                 _standardEntryCount = checked((ushort)value);
             }
-#endif
         }
 
         public uint NumDefaultEntries {
             get {
                 return _defaultEntryCount;
             }
-#if TYPE_LOADER_IMPLEMENTATION
             set
             {
                 _defaultEntryCount = checked((ushort)value);
             }
-#endif
         }
 
         public uint NumStandardStaticEntries {
             get {
                 return _standardStaticEntryCount;
             }
-#if TYPE_LOADER_IMPLEMENTATION
             set
             {
                 _standardStaticEntryCount = checked((ushort)value);
             }
-#endif
         }
 
         public uint NumDefaultStaticEntries {
             get {
                 return _defaultStaticEntryCount;
             }
-#if TYPE_LOADER_IMPLEMENTATION
             set
             {
                 _defaultStaticEntryCount = checked((ushort)value);
             }
-#endif
         }
 
         public int Size {

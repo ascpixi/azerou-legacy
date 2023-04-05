@@ -32,12 +32,10 @@ namespace Internal.Runtime
 
                 return _interfaceType._pInterfaceEEType;
             }
-#if TYPE_LOADER_IMPLEMENTATION
             set
             {
                 _interfaceType._pInterfaceEEType = value;
             }
-#endif
         }
     }
 }

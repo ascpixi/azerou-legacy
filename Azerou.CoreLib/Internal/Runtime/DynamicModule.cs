@@ -21,7 +21,6 @@ namespace Internal.Runtime
         // Starting address for the binary module corresponding to this dynamic module.
         private delegate*<ExceptionIDs, Exception> _getRuntimeException;
 
-#if TYPE_LOADER_IMPLEMENTATION
         public int CbSize
         {
             get
@@ -33,7 +32,6 @@ namespace Internal.Runtime
                 _cbSize = value;
             }
         }
-#endif
 
         public delegate*<EEType*, EEType*, ushort, IntPtr> DynamicTypeSlotDispatchResolve {
             get {
@@ -43,12 +41,10 @@ namespace Internal.Runtime
                     return null;
                 }
             }
-#if TYPE_LOADER_IMPLEMENTATION
             set
             {
                 _dynamicTypeSlotDispatchResolve = value;
             }
-#endif
         }
 
         public delegate*<ExceptionIDs, Exception> GetRuntimeException {
@@ -59,20 +55,16 @@ namespace Internal.Runtime
                     return null;
                 }
             }
-#if TYPE_LOADER_IMPLEMENTATION
             set
             {
                 _getRuntimeException = value;
             }
-#endif
         }
 
         /////////////////////// END OF FIELDS KNOWN TO THE MRT RUNTIME ////////////////////////
-#if TYPE_LOADER_IMPLEMENTATION
         public static readonly int DynamicModuleSize = sizeof(IntPtr) * 3; // We have three fields here.
 
         // We can put non-low level runtime fields that are module level, that need quick access from a type here
         // For instance, we may choose to put a pointer to the metadata reader or the like here in the future.
-#endif
     }
 }
