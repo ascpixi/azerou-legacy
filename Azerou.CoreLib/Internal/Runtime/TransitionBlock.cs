@@ -1,12 +1,9 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
+﻿// This is a slimmed down version of TransitionBlock, sourced from the default
+// CoreCLR runtime. The original version can be found here:
+//      https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Common/src/Internal/Runtime/TransitionBlock.cs#L4
+// This version is stripped of support for architectures Azerou does not currently
+// support. This is mainly for maintainability.
 
-//
-// This file is a line by line port of callingconvention.h from the CLR with the intention that we may wish to merge
-// changes from the CLR in at a later time. As such, the normal coding conventions are ignored.
-//
-
-//
 #if ARCH_AMD64
 #define CALLDESCR_FPARGREGS                        // CallDescrWorker has FloatArgumentRegisters parameter
 #define ENREGISTERED_RETURNTYPE_MAXSIZE
@@ -24,6 +21,7 @@ using System;
 
 namespace Internal.Runtime
 {
+    #region Architecture-specific
 #if ARCH_AMD64
     struct ReturnBlock
     {
@@ -67,20 +65,22 @@ namespace Internal.Runtime
         public static int StackElemSize(int size) { return (((size) + STACK_ELEM_SIZE - 1) & ~(STACK_ELEM_SIZE - 1)); }
     }
 #endif
+    #endregion
 
-    //
-    // TransitionBlock is layout of stack frame of method call, saved argument registers and saved callee saved registers. Even though not
-    // all fields are used all the time, we use uniform form for simplicity.
-    //
+    /// <summary>
+    /// TransitionBlock is layout of stack frame of method call, saved argument registers and saved callee saved registers. Even though not
+    /// all fields are used all the time, we use uniform form for simplicity.
+    /// </summary>
     internal struct TransitionBlock
     {
-
         IntPtr m_returnBlockPadding;
         ReturnBlock m_returnBlock;
+
         public static unsafe int GetOffsetOfReturnValuesBlock()
         {
             return sizeof(IntPtr);
         }
+
         IntPtr m_alignmentPadding;
         IntPtr m_ReturnAddress;
         public static unsafe int GetOffsetOfArgumentRegisters()
@@ -142,12 +142,8 @@ namespace Internal.Runtime
             return negSpaceSize;
         }
 
-        public static int GetThisOffset()
-        {
-            // This pointer is in the first argument register by default
-            int ret = TransitionBlock.GetOffsetOfArgumentRegisters();
-            return ret;
-        }
+        // This pointer is in the first argument register by default
+        public static int GetThisOffset() => GetOffsetOfArgumentRegisters();
 
         public const int InvalidOffset = -1;
     };
