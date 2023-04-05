@@ -7,22 +7,14 @@ using System.Runtime.ExceptionHandling;
 using System.Runtime.InteropServices;
 using System.Runtime.NAOT;
 using Internal.Runtime;
-using Internal.Runtime.CompilerServices;
 
 namespace System.Runtime
 {
-    /////////////////////////////////////////////////////////////////////////////////////////////////////
-    //
-    //                                    **** WARNING ****
-    //
-    // A large portion of the logic present in this file is duplicated
-    // in src\System.Private.Reflection.Execution\Internal\Reflection\Execution\TypeLoader\TypeCast.cs
-    // (for dynamic type builder). If you make changes here make sure they are reflected there.
-    //
-    //                                    **** WARNING ****
-    //
-    /////////////////////////////////////////////////////////////////////////////////////////////////////
-
+    // This is a slimmed-down implementation of TypeCast for Azerou - e.g,
+    // the caching functionality is non-existent. The original source code
+    // can be found here:
+    //      https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime.Base/src/System/Runtime/TypeCast.cs#L24
+    // This class defines JIT helpers (exports starting with Rh; "Runtime helper")
     internal static class TypeCast
     {
         [Flags]
@@ -51,9 +43,6 @@ namespace System.Runtime
             }
 
             MethodTable* pObjType = obj.ObjEEType;
-
-            //Debug.Assert(!pTargetType->IsParameterizedType, "IsInstanceOfClass called with parameterized MethodTable");
-            //Debug.Assert(!pTargetType->IsInterface, "IsInstanceOfClass called with interface MethodTable");
 
             // Quick check if both types are good for simple casting: canonical, no related type via IAT, no generic variance
             if (Internal.Runtime.MethodTable.BothSimpleCasting(pObjType, pTargetType)) {
@@ -100,8 +89,9 @@ namespace System.Runtime
                 // parameters are compatible.
 
                 // NOTE: using general assignable path for the cache because of the cost of the variance checks
-                if (CastCache.AreTypesAssignableInternal(pObjType, pTargetType, AssignmentVariation.BoxedSource, null))
+                if (AreTypesAssignableInternal(pObjType, pTargetType, AssignmentVariation.BoxedSource, null))
                     return obj;
+                
                 return null;
             }
 
@@ -146,9 +136,7 @@ namespace System.Runtime
             object result = IsInstanceOfClass(pTargetEEType, obj);
 
             if (result == null) {
-                // Throw the invalid cast exception defined by the classlib, using the input MethodTable*
-                // to find the correct classlib.
-                throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.InvalidCast);
+                throw new InvalidCastException();
             }
 
             return result;
@@ -187,7 +175,7 @@ namespace System.Runtime
                 }
             }
 
-            if (CastCache.AreTypesAssignableInternal(pObjType->RelatedParameterType, pTargetType->RelatedParameterType,
+            if (AreTypesAssignableInternal(pObjType->RelatedParameterType, pTargetType->RelatedParameterType,
                 AssignmentVariation.AllowSizeEquivalence, null)) {
                 return obj;
             }
@@ -205,10 +193,7 @@ namespace System.Runtime
             object result = IsInstanceOfArray(pTargetEEType, obj);
 
             if (result == null) {
-                // Throw the invalid cast exception defined by the classlib, using the input MethodTable*
-                // to find the correct classlib.
-
-                throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.InvalidCast);
+                throw new InvalidCastException();
             }
 
             return result;
@@ -223,7 +208,7 @@ namespace System.Runtime
 
             MethodTable* pObjType = obj.ObjEEType;
 
-            if (CastCache.AreTypesAssignableInternal_SourceNotTarget_BoxedSource(pObjType, pTargetType, null))
+            if (AreTypesAssignableInternal(pObjType, pTargetType, AssignmentVariation.BoxedSource, null))
                 return obj;
 
             // If object type implements IDynamicInterfaceCastable then there's one more way to check whether it implements
@@ -409,7 +394,7 @@ namespace System.Runtime
                         //   class Foo : ICovariant<Bar> is ICovariant<IBar>
                         //   class Foo : ICovariant<IBar> is ICovariant<Object>
 
-                        if (!CastCache.AreTypesAssignableInternal(pSourceArgType, pTargetArgType, AssignmentVariation.Normal, pVisited))
+                        if (!AreTypesAssignableInternal(pSourceArgType, pTargetArgType, AssignmentVariation.Normal, pVisited))
                             return false;
 
                         break;
@@ -424,7 +409,7 @@ namespace System.Runtime
 
                         // This call is just like the call for Covariance above except true is passed
                         // to the fAllowSizeEquivalence parameter to allow the int/uint matching to work
-                        if (!CastCache.AreTypesAssignableInternal(pSourceArgType, pTargetArgType, AssignmentVariation.AllowSizeEquivalence, pVisited))
+                        if (!AreTypesAssignableInternal(pSourceArgType, pTargetArgType, AssignmentVariation.AllowSizeEquivalence, pVisited))
                             return false;
 
                         break;
@@ -439,7 +424,7 @@ namespace System.Runtime
                         //   class Foo : IContravariant<IBar> is IContravariant<Bar>
                         //   class Foo : IContravariant<Object> is IContravariant<IBar>
 
-                        if (!CastCache.AreTypesAssignableInternal(pTargetArgType, pSourceArgType, AssignmentVariation.Normal, pVisited))
+                        if (!AreTypesAssignableInternal(pTargetArgType, pSourceArgType, AssignmentVariation.Normal, pVisited))
                             return false;
 
                         break;
@@ -479,7 +464,7 @@ namespace System.Runtime
                 return AreTypesEquivalent(pSourceType, pNullableType);
             }
 
-            return CastCache.AreTypesAssignableInternal(pSourceType, pTargetType, AssignmentVariation.BoxedSource, null);
+            return AreTypesAssignableInternal(pSourceType, pTargetType, AssignmentVariation.BoxedSource, null);
         }
 
         // Internally callable version of the export method above. Has two additional flags:
@@ -542,7 +527,7 @@ namespace System.Runtime
                         // Note that using AreTypesAssignableInternal with AssignmentVariation.AllowSizeEquivalence
                         // here handles array covariance as well as IFoo[] -> Foo[] etc.  We are not using
                         // AssignmentVariation.BoxedSource because int[] is not assignable to object[].
-                        return CastCache.AreTypesAssignableInternal(pSourceType->RelatedParameterType,
+                        return TypeCast.AreTypesAssignableInternal(pSourceType->RelatedParameterType,
                             pTargetType->RelatedParameterType, AssignmentVariation.AllowSizeEquivalence, pVisited);
                     }
                 }
@@ -613,7 +598,7 @@ namespace System.Runtime
 
             MethodTable* pObjType = obj.ObjEEType;
 
-            if (CastCache.AreTypesAssignableInternal_SourceNotTarget_BoxedSource(pObjType, pTargetType, null))
+            if (AreTypesAssignableInternal(pObjType, pTargetType, AssignmentVariation.BoxedSource, null))
                 return obj;
 
             // If object type implements IDynamicInterfaceCastable then there's one more way to check whether it implements
@@ -623,154 +608,7 @@ namespace System.Runtime
                 return obj;
             }
 
-            // Throw the invalid cast exception defined by the classlib, using the input MethodTable* to find the
-            // correct classlib.
-            throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.InvalidCast);
-        }
-
-        [RuntimeExport("RhTypeCast_CheckArrayStore")]
-        public static unsafe void CheckArrayStore(object array, object obj)
-        {
-            if (array == null || obj == null) {
-                return;
-            }
-
-            Debug.Assert(array.ObjEEType->IsArray, "first argument must be an array");
-
-            MethodTable* arrayElemType = array.ObjEEType->RelatedParameterType;
-            if (CastCache.AreTypesAssignableInternal(obj.ObjEEType, arrayElemType, AssignmentVariation.BoxedSource, null))
-                return;
-
-            // If object type implements IDynamicInterfaceCastable then there's one more way to check whether it implements
-            // the interface.
-            if (obj.ObjEEType->IsIDynamicInterfaceCastable && IsInstanceOfInterfaceViaIDynamicInterfaceCastable(arrayElemType, obj, throwing: false))
-                return;
-
-            // Throw the array type mismatch exception defined by the classlib, using the input array's MethodTable*
-            // to find the correct classlib.
-
-            throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.ArrayTypeMismatch);
-        }
-
-        [RuntimeExport("RhTypeCast_CheckVectorElemAddr")]
-        public static unsafe void CheckVectorElemAddr(MethodTable* elemType, object array)
-        {
-            if (array == null) {
-                return;
-            }
-
-            Debug.Assert(array.ObjEEType->IsArray, "second argument must be an array");
-
-            MethodTable* arrayElemType = array.ObjEEType->RelatedParameterType;
-
-            if (!AreTypesEquivalent(elemType, arrayElemType)
-            // In addition to the exactness check, add another check to allow non-exact matches through
-            // if the element type is a ValueType. The issue here is Universal Generics. The Universal
-            // Generic codegen will generate a call to this helper for all ldelema opcodes if the exact
-            // type is not known, and this can include ValueTypes. For ValueTypes, the exact check is not
-            // desirable as enum's are allowed to pass through this code if they are size matched.
-            // While this check is overly broad and allows non-enum valuetypes to also skip the check
-            // that is OK, because in the non-enum case the casting operations are sufficient to ensure
-            // type safety.
-                && !elemType->IsValueType) {
-                // Throw the array type mismatch exception defined by the classlib, using the input array's MethodTable*
-                // to find the correct classlib.
-
-                throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.ArrayTypeMismatch);
-            }
-        }
-
-        internal struct ArrayElement
-        {
-            public object Value;
-        }
-
-        //
-        // Array stelem/ldelema helpers with RyuJIT conventions
-        //
-        [RuntimeExport("RhpStelemRef")]
-        public static unsafe void StelemRef(Array array, nint index, object obj)
-        {
-            // This is supported only on arrays
-            Debug.Assert(array.ObjEEType->IsArray, "first argument must be an array");
-
-#if INPLACE_RUNTIME
-            // this will throw appropriate exceptions if array is null or access is out of range.
-            ref object element = ref Unsafe.As<ArrayElement[]>(array)[index].Value;
-#else
-            if (array is null) {
-                // TODO: If both array and obj are null, we're likely going to throw Redhawk's NullReferenceException.
-                //       This should blame the caller.
-                throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.NullReference);
-            }
-            if ((uint)index >= (uint)array.Length) {
-                throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.IndexOutOfRange);
-            }
-            ref object rawData = ref Unsafe.As<byte, object>(ref Unsafe.As<RawArrayData>(array).Data);
-            ref object element = ref Unsafe.Add(ref rawData, (int)index);
-#endif
-
-            MethodTable* elementType = array.ObjEEType->RelatedParameterType;
-
-            if (obj == null)
-                goto assigningNull;
-
-            if (elementType != obj.ObjEEType)
-                goto notExactMatch;
-
-            doWrite:
-            RuntimeExports.RhpAssignRef((void**)Unsafe.AsPointer(ref element), Unsafe.AsPointer(ref obj));
-            return;
-
-        assigningNull:
-            element = null;
-            return;
-
-        notExactMatch:
-#if INPLACE_RUNTIME
-            // This optimization only makes sense for inplace runtime where there's only one System.Object.
-            if (array.ObjEEType == MethodTable.Of<object[]>())
-                goto doWrite;
-#endif
-
-            StelemRef_Helper(ref element, elementType, obj);
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static unsafe void StelemRef_Helper(ref object element, MethodTable* elementType, object obj)
-        {
-            if (CastCache.AreTypesAssignableInternal(obj.ObjEEType, elementType, AssignmentVariation.BoxedSource, null)) {
-                RuntimeExports.RhpAssignRef((void**)Unsafe.AsPointer(ref element), Unsafe.AsPointer(ref obj));
-            } else {
-                // If object type implements IDynamicInterfaceCastable then there's one more way to check whether it implements
-                // the interface.
-                if (!obj.ObjEEType->IsIDynamicInterfaceCastable || !IsInstanceOfInterfaceViaIDynamicInterfaceCastable(elementType, obj, throwing: false)) {
-                    // Throw the array type mismatch exception defined by the classlib, using the input array's
-                    // MethodTable* to find the correct classlib.
-                    throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.ArrayTypeMismatch);
-                }
-
-                RuntimeExports.RhpAssignRef((void**)Unsafe.AsPointer(ref element), Unsafe.AsPointer(ref obj));
-            }
-        }
-
-        [RuntimeExport("RhpLdelemaRef")]
-        public static unsafe ref object LdelemaRef(Array array, nint index, IntPtr elementType)
-        {
-            Debug.Assert(array.ObjEEType->IsArray, "first argument must be an array");
-
-            MethodTable* elemType = (MethodTable*)elementType;
-            MethodTable* arrayElemType = array.ObjEEType->RelatedParameterType;
-
-            if (!AreTypesEquivalent(elemType, arrayElemType)) {
-                // Throw the array type mismatch exception defined by the classlib, using the input array's MethodTable*
-                // to find the correct classlib.
-
-                throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.ArrayTypeMismatch);
-            }
-
-            ref object rawData = ref Unsafe.As<byte, object>(ref Unsafe.As<RawArrayData>(array).Data);
-            return ref Unsafe.Add(ref rawData, (int)index);
+            throw new InvalidCastException();
         }
 
         internal static unsafe bool IsDerived(MethodTable* pDerivedType, MethodTable* pBaseType)
@@ -905,7 +743,7 @@ namespace System.Runtime
             }
 
             // Parameterized types are not boxable, so nothing can be an instance of these.
-            throw RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs.InvalidCast);
+            throw new InvalidCastException();
         }
 
         private static unsafe EETypeElementType GetNormalizedIntegralArrayElementType(MethodTable* type)
@@ -946,277 +784,6 @@ namespace System.Runtime
                     pList = pList->_next;
                 }
                 return false;
-            }
-        }
-
-        // source type + target type + assignment variation -> true/false
-        [System.Runtime.CompilerServices.EagerStaticClassConstructionAttribute]
-        private static class CastCache
-        {
-            //
-            // Cache size parameters
-            //
-
-            // Start with small cache size so that the cache entries used by startup one-time only initialization
-            // will get flushed soon
-            private const int InitialCacheSize = 128; // MUST BE A POWER OF TWO
-            private const int DefaultCacheSize = 1024;
-            private const int MaximumCacheSize = 128 * 1024;
-
-            //
-            // Cache state
-            //
-            private static Entry[] s_cache = new Entry[InitialCacheSize];   // Initialize the cache eagerly to avoid null checks.
-            private static UnsafeGCHandle s_previousCache;
-            private static ulong s_tickCountOfLastOverflow = InternalCalls.RhpGetTickCount64();
-            private static int s_entries;
-            private static bool s_roundRobinFlushing;
-
-
-            private sealed class Entry
-            {
-                public Entry Next;
-                public Key Key;
-                public bool Result;     // @TODO: consider storing this bit in the Key -- there is room
-            }
-
-            private unsafe struct Key
-            {
-                private IntPtr _sourceTypeAndVariation;
-                private IntPtr _targetType;
-
-                public Key(MethodTable* pSourceType, MethodTable* pTargetType, AssignmentVariation variation)
-                {
-                    Debug.Assert((((long)pSourceType) & 3) == 0, "misaligned MethodTable!");
-                    Debug.Assert(((uint)variation) <= 3, "variation enum has an unexpectedly large value!");
-
-                    _sourceTypeAndVariation = (IntPtr)(((byte*)pSourceType) + ((int)variation));
-                    _targetType = (IntPtr)pTargetType;
-                }
-
-                private static int GetHashCode(IntPtr intptr)
-                {
-                    return unchecked((int)((long)intptr));
-                }
-
-                public int CalculateHashCode()
-                {
-                    return ((GetHashCode(_targetType) >> 4) ^ GetHashCode(_sourceTypeAndVariation));
-                }
-
-                public bool Equals(ref Key other)
-                {
-                    return (_sourceTypeAndVariation == other._sourceTypeAndVariation) && (_targetType == other._targetType);
-                }
-
-                public AssignmentVariation Variation {
-                    get { return (AssignmentVariation)(unchecked((int)(long)_sourceTypeAndVariation) & 3); }
-                }
-
-                public MethodTable* SourceType { get { return (MethodTable*)(((long)_sourceTypeAndVariation) & ~3L); } }
-                public MethodTable* TargetType { get { return (MethodTable*)_targetType; } }
-            }
-
-            public static unsafe bool AreTypesAssignableInternal(MethodTable* pSourceType, MethodTable* pTargetType, AssignmentVariation variation, EETypePairList* pVisited)
-            {
-                // Important special case -- it breaks infinite recursion in CastCache itself!
-                if (pSourceType == pTargetType)
-                    return true;
-
-                Key key = new Key(pSourceType, pTargetType, variation);
-                Entry? entry = LookupInCache(s_cache, ref key);
-                if (entry == null)
-                    return CacheMiss(ref key, pVisited);
-
-                return entry.Result;
-            }
-
-            // This method is an optimized and customized version of AreTypesAssignable that achieves better performance
-            // than AreTypesAssignableInternal through 2 significant changes
-            // 1. Removal of sourceType to targetType check (This property must be known before calling this function. At time
-            //    of writing, this is true as its is only used if sourceType is from an object, and targetType is an interface.)
-            // 2. Force inlining (This particular variant is only used in a small number of dispatch scenarios that are particularly
-            //    high in performance impact.)
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public static unsafe bool AreTypesAssignableInternal_SourceNotTarget_BoxedSource(MethodTable* pSourceType, MethodTable* pTargetType, EETypePairList* pVisited)
-            {
-                Debug.Assert(pSourceType != pTargetType, "target is source");
-                Key key = new Key(pSourceType, pTargetType, AssignmentVariation.BoxedSource);
-                Entry? entry = LookupInCache(s_cache, ref key);
-                if (entry == null)
-                    return CacheMiss(ref key, pVisited);
-
-                return entry.Result;
-            }
-
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private static Entry? LookupInCache(Entry[] cache, ref Key key)
-            {
-                int entryIndex = key.CalculateHashCode() & (cache.Length - 1);
-                Entry entry = cache[entryIndex];
-                while (entry != null) {
-                    if (entry.Key.Equals(ref key))
-                        break;
-                    entry = entry.Next;
-                }
-                return entry;
-            }
-
-            private static unsafe bool CacheMiss(ref Key key, EETypePairList* pVisited)
-            {
-                //
-                // First, check if we previously visited the input types pair, to avoid infinite recursions
-                //
-                if (EETypePairList.Exists(pVisited, key.SourceType, key.TargetType))
-                    return false;
-
-                bool result = false;
-                bool previouslyCached = false;
-
-                //
-                // Try to find the entry in the previous version of the cache that is kept alive by weak reference
-                //
-                if (s_previousCache.IsAllocated) {
-                    // Unchecked cast to avoid recursive dependency on array casting
-                    Entry[] previousCache = Unsafe.As<Entry[]>(s_previousCache.Target);
-                    if (previousCache != null) {
-                        Entry? previousEntry = LookupInCache(previousCache, ref key);
-                        if (previousEntry != null) {
-                            result = previousEntry.Result;
-                            previouslyCached = true;
-                        }
-                    }
-                }
-
-                //
-                // Call into the type cast code to calculate the result
-                //
-                if (!previouslyCached) {
-                    EETypePairList newList = new EETypePairList(key.SourceType, key.TargetType, pVisited);
-                    result = TypeCast.AreTypesAssignableInternal(key.SourceType, key.TargetType, key.Variation, &newList);
-                }
-
-                //
-                // Update the cache under the lock
-                //
-                InternalCalls.RhpAcquireCastCacheLock();
-                try {
-                    try {
-                        // Avoid duplicate entries
-                        Entry? existingEntry = LookupInCache(s_cache, ref key);
-                        if (existingEntry != null)
-                            return existingEntry.Result;
-
-                        // Resize cache as necessary
-                        Entry[] cache = ResizeCacheForNewEntryAsNecessary();
-
-                        int entryIndex = key.CalculateHashCode() & (cache.Length - 1);
-
-                        Entry newEntry = new Entry() { Key = key, Result = result, Next = cache[entryIndex] };
-
-                        // BEWARE: Array store check can lead to infinite recursion. We avoid this by making certain
-                        // that the cache trivially answers the case of equivalent types without triggering the cache
-                        // miss path. (See CastCache.AreTypesAssignableInternal)
-                        cache[entryIndex] = newEntry;
-                        return newEntry.Result;
-                    }
-                    catch (OutOfMemoryException) {
-                        // Entry allocation failed -- but we can still return the correct cast result.
-                        return result;
-                    }
-                }
-                finally {
-                    InternalCalls.RhpReleaseCastCacheLock();
-                }
-            }
-
-            private static Entry[] ResizeCacheForNewEntryAsNecessary()
-            {
-                Entry[] cache = s_cache;
-
-                int entries = s_entries++;
-
-                // If the cache has spare space, we are done
-                if (2 * entries < cache.Length) {
-                    if (s_roundRobinFlushing) {
-                        cache[2 * entries] = null;
-                        cache[2 * entries + 1] = null;
-                    }
-                    return cache;
-                }
-
-                //
-                // Now, we have cache that is overflowing with results. We need to decide whether to resize it or start
-                // flushing the old entries instead
-                //
-
-                // Start over counting the entries
-                s_entries = 0;
-
-                // See how long it has been since the last time the cache was overflowing
-                ulong tickCount = InternalCalls.RhpGetTickCount64();
-                int tickCountSinceLastOverflow = (int)(tickCount - s_tickCountOfLastOverflow);
-                s_tickCountOfLastOverflow = tickCount;
-
-                bool shrinkCache = false;
-                bool growCache = false;
-
-                if (cache.Length < DefaultCacheSize) {
-                    // If the cache have not reached the default size, just grow it without thinking about it much
-                    growCache = true;
-                } else {
-                    if (tickCountSinceLastOverflow < cache.Length) {
-                        // We 'overflow' when 2*entries == cache.Length, so we have cache.Length / 2 entries that were
-                        // filled in tickCountSinceLastOverflow ms, which is 2ms/entry
-
-                        // If the fill rate of the cache is faster than ~2ms per entry, grow it
-                        if (cache.Length < MaximumCacheSize)
-                            growCache = true;
-                    } else
-                    if (tickCountSinceLastOverflow > cache.Length * 16) {
-                        // We 'overflow' when 2*entries == cache.Length, so we have ((cache.Length*16) / 2) entries that
-                        // were filled in tickCountSinceLastOverflow ms, which is 32ms/entry
-
-                        // If the fill rate of the cache is slower than 32ms per entry, shrink it
-                        if (cache.Length > DefaultCacheSize)
-                            shrinkCache = true;
-                    }
-                    // Otherwise, keep the current size and just keep flushing the entries round robin
-                }
-
-                Entry[]? newCache = null;
-                if (growCache || shrinkCache) {
-                    try {
-                        newCache = new Entry[shrinkCache ? (cache.Length / 2) : (cache.Length * 2)];
-                    }
-                    catch (OutOfMemoryException) {
-                        // Failed to allocate a bigger/smaller cache.  That is fine, keep the old one.
-                    }
-                }
-
-                if (newCache != null) {
-                    s_roundRobinFlushing = false;
-
-                    // Keep the reference to the old cache in a weak handle. We will try to use it to avoid hitting the
-                    // cache miss path until the GC collects it.
-                    if (s_previousCache.IsAllocated) {
-                        s_previousCache.Target = cache;
-                    } else {
-                        try {
-                            s_previousCache = UnsafeGCHandle.Alloc(cache, GCHandleType.Weak);
-                        }
-                        catch (OutOfMemoryException) {
-                            // Failed to allocate the handle to utilize the old cache, that is fine, we will just miss
-                            // out on repopulating the new cache from the old cache.
-                            s_previousCache = default(UnsafeGCHandle);
-                        }
-                    }
-
-                    return s_cache = newCache;
-                } else {
-                    s_roundRobinFlushing = true;
-                    return cache;
-                }
             }
         }
     }

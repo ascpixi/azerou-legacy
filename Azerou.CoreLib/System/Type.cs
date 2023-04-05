@@ -223,7 +223,7 @@ namespace System
         {
             int count = GetEEType()->NumInterfaces;
             if (count == 0)
-                return Type.EmptyTypes;
+                return EmptyTypes;
 
             var result = new Type[count];
             for (int i = 0; i < result.Length; i++) {
@@ -285,31 +285,6 @@ namespace System
 
             return false;
         }
-
-        //public Type MakeArrayType()
-        //{
-        //    // We support enough of MakeArrayType to make enum operations work
-        //    if (IsPrimitive) {
-        //        if (this == typeof(sbyte))
-        //            return typeof(sbyte[]);
-        //        else if (this == typeof(byte))
-        //            return typeof(byte[]);
-        //        else if (this == typeof(short))
-        //            return typeof(short[]);
-        //        else if (this == typeof(ushort))
-        //            return typeof(ushort[]);
-        //        else if (this == typeof(int))
-        //            return typeof(int[]);
-        //        else if (this == typeof(uint))
-        //            return typeof(uint[]);
-        //        else if (this == typeof(long))
-        //            return typeof(long[]);
-        //        else if (this == typeof(ulong))
-        //            return typeof(ulong[]);
-        //    }
-
-        //    return base.MakeArrayType();
-        //}
         #endregion
         #endregion
 
