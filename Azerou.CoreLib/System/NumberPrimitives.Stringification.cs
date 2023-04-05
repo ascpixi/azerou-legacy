@@ -28,9 +28,14 @@ namespace System
         // The below methods can convert any numbers up to 32 bits in width.
         // The 64-bit integer-to-string conversion is implemented seperatly for performance reasons.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static unsafe string ToStringUniversal(uint val, int bufferSize)
+        internal static unsafe string ToStringUniversal(uint val, char* buf, int bufferSize)
         {
-            char* buf = stackalloc char[bufferSize];
+            return new string(ToSpanUniversal(val, buf, bufferSize));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static unsafe Span<char> ToSpanUniversal(uint val, char* buf, int bufferSize)
+        {
             char* it = &buf[bufferSize - 2];
 
             fixed (char* pDigitPairs = DigitPairs) {
@@ -49,13 +54,18 @@ namespace System
                     it++;
             }
 
-            return new string(it, 0, (int)((long)&buf[bufferSize] - (long)it) / sizeof(char));
+            return new Span<char>(it, (int)((long)&buf[bufferSize] - (long)it) / sizeof(char));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static unsafe string ToStringUniversal(int val, int bufferSize)
+        internal static unsafe string ToStringUniversal(int val, char* buf, int bufferSize)
         {
-            char* buf = stackalloc char[bufferSize];
+            return new string(ToSpanUniversal(val, buf, bufferSize));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static unsafe Span<char> ToSpanUniversal(int val, char* buf, int bufferSize)
+        {
             char* it = &buf[bufferSize - 2];
 
             fixed (char* pDigitPairs = DigitPairs) {
@@ -90,7 +100,7 @@ namespace System
                 }
             }
 
-            return new string(it, 0, (int)((long)&buf[bufferSize] - (long)it) / sizeof(char));
+            return new Span<char>(it, (int)((long)&buf[bufferSize] - (long)it) / sizeof(char));
         }
         #endregion
 
@@ -215,10 +225,14 @@ namespace System
         #endregion
     }
 
-    public partial struct SByte
+    public partial struct SByte : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 4;
-        public override string ToString() => NumberStringification.ToStringUniversal(this, StringBufferSize);
+        public unsafe override string ToString()
+        {
+            char* buffer = stackalloc char[StringBufferSize];
+            return NumberStringification.ToStringUniversal(this, buffer, StringBufferSize);
+        }
 
         public unsafe string ToHexString()
         {
@@ -279,12 +293,72 @@ namespace System
 
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if(destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed(char* destPtr = destination) {
+                    var span = NumberStringification.ToSpanUniversal(this, destPtr, StringBufferSize);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support specifying whether output is lowercase/uppercase (is ignored for now)
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if(destination.Length < 2) {
+                    charsWritten = 0;
+                    return false;
+                }
+                
+                fixed(char* s = destination) {
+                    NumberStringification.Int8ToHexString(unchecked((byte)this), s);
+                    charsWritten = 2;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if(format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
-    public partial struct Byte
+    public partial struct Byte : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 3;
-        public override string ToString() => NumberStringification.ToStringUniversal(this, StringBufferSize);
+        public unsafe override string ToString()
+        {
+            char* buffer = stackalloc char[StringBufferSize];
+            return NumberStringification.ToStringUniversal(this, buffer, StringBufferSize);
+        }
 
         public unsafe string ToHexString()
         {
@@ -331,12 +405,72 @@ namespace System
 
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if (destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* destPtr = destination) {
+                    var span = NumberStringification.ToSpanUniversal(this, destPtr, StringBufferSize);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support specifying whether output is lowercase/uppercase (is ignored for now)
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if (destination.Length < 2) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* s = destination) {
+                    NumberStringification.Int8ToHexString(this, s);
+                    charsWritten = 2;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if (format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
-    public partial struct Int16
+    public partial struct Int16 : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 6;
-        public override string ToString() => NumberStringification.ToStringUniversal(this, StringBufferSize);
+        public unsafe override string ToString()
+        {
+            char* buffer = stackalloc char[StringBufferSize];
+            return NumberStringification.ToStringUniversal(this, buffer, StringBufferSize);
+        }
 
         public unsafe string ToHexString()
         {
@@ -395,12 +529,72 @@ namespace System
 
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if (destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* destPtr = destination) {
+                    var span = NumberStringification.ToSpanUniversal(this, destPtr, StringBufferSize);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support specifying whether output is lowercase/uppercase (is ignored for now)
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if (destination.Length < 4) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* s = destination) {
+                    NumberStringification.Int16ToHexString(unchecked((ushort)this), s);
+                    charsWritten = 4;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if (format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
-    public partial struct UInt16
+    public partial struct UInt16 : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 5;
-        public override string ToString() => NumberStringification.ToStringUniversal(this, StringBufferSize);
+        public unsafe override string ToString()
+        {
+            char* buffer = stackalloc char[StringBufferSize];
+            return NumberStringification.ToStringUniversal(this, buffer, StringBufferSize);
+        }
 
         public unsafe string ToHexString()
         {
@@ -446,12 +640,72 @@ namespace System
 
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if (destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* destPtr = destination) {
+                    var span = NumberStringification.ToSpanUniversal(this, destPtr, StringBufferSize);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support specifying whether output is lowercase/uppercase (is ignored for now)
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if (destination.Length < 4) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* s = destination) {
+                    NumberStringification.Int16ToHexString(this, s);
+                    charsWritten = 4;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if (format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
-    public partial struct Int32
+    public partial struct Int32 : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 11;
-        public override string ToString() => NumberStringification.ToStringUniversal(this, StringBufferSize);
+        public unsafe override string ToString()
+        {
+            char* buffer = stackalloc char[StringBufferSize];
+            return NumberStringification.ToStringUniversal(this, buffer, StringBufferSize);
+        }
 
         public unsafe string ToHexString(bool lowerAlpha = false)
         {
@@ -504,12 +758,71 @@ namespace System
             result = val * sign;
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if (destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* destPtr = destination) {
+                    var span = NumberStringification.ToSpanUniversal(this, destPtr, StringBufferSize);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if (destination.Length < 8) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* s = destination) {
+                    NumberStringification.Int32PartToHexString(unchecked((uint)this), s, format[0] == 'x');
+                    charsWritten = 8;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if (format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
-    public partial struct UInt32
+    public partial struct UInt32 : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 10;
-        public override string ToString() => NumberStringification.ToStringUniversal(this, StringBufferSize);
+        public unsafe override string ToString()
+        {
+            char* buffer = stackalloc char[StringBufferSize];
+            return NumberStringification.ToStringUniversal(this, buffer, StringBufferSize);
+        }
 
         public unsafe string ToHexString(bool lowerAlpha = false)
         {
@@ -554,14 +867,74 @@ namespace System
 
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if (destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* destPtr = destination) {
+                    var span = NumberStringification.ToSpanUniversal(this, destPtr, StringBufferSize);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if (destination.Length < 8) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* s = destination) {
+                    NumberStringification.Int32PartToHexString(this, s, format[0] == 'x');
+                    charsWritten = 8;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if (format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
-    public partial struct Int64
+    public partial struct Int64 : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 20;
         public override unsafe string ToString()
         {
             char* buf = stackalloc char[StringBufferSize];
+            return new string(ToCharSpan(buf));
+        }
+
+        unsafe Span<char> ToCharSpan(char* buf)
+        {
             char* it = &buf[StringBufferSize - 2];
 
             long val = this;
@@ -598,7 +971,7 @@ namespace System
                 }
             }
 
-            return new string(it, 0, (int)((long)&buf[StringBufferSize] - (long)it) / sizeof(char));
+            return new Span<char>(it, (int)((long)&buf[StringBufferSize] - (long)it) / sizeof(char));
         }
 
         public string ToHexString(bool lowerAlpha = false)
@@ -652,14 +1025,71 @@ namespace System
             result = val * sign;
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if (destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* destPtr = destination) {
+                    var span = ToCharSpan(destPtr);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if (destination.Length < 16) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* s = destination) {
+                    bool lowerAlpha = format[0] == 'x';
+                    NumberStringification.Int32PartToHexString(unchecked((uint)(this >> 32)), s, lowerAlpha);
+                    NumberStringification.Int32PartToHexString(unchecked((uint)this), s + 8, lowerAlpha);
+                    charsWritten = 16;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if (format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
-    public partial struct UInt64
+    public partial struct UInt64 : IFormattable, ISpanFormattable
     {
         private const int StringBufferSize = 19;
-        public override unsafe string ToString()
+
+        unsafe Span<char> ToCharSpan(char* buf)
         {
-            char* buf = stackalloc char[StringBufferSize];
             char* it = &buf[StringBufferSize - 2];
 
             ulong val = this;
@@ -680,7 +1110,13 @@ namespace System
                     it++;
             }
 
-            return new string(it, 0, (int)((long)&buf[StringBufferSize] - (long)it) / sizeof(char));
+            return new Span<char>(it, (int)((long)&buf[StringBufferSize] - (long)it) / sizeof(char));
+        }
+
+        public override unsafe string ToString()
+        {
+            char* buf = stackalloc char[StringBufferSize];
+            return new string(ToCharSpan(buf));
         }
 
         public unsafe string ToHexString(bool lowerAlpha = false)
@@ -729,6 +1165,63 @@ namespace System
 
             return true;
         }
+
+        #region Interface: IFormattable/ISpanFormattable
+        public string ToString(string? format)
+        {
+            if (format == null || format.Length == 0)
+                return ToString();
+
+            if (format[0] is 'X' or 'x')
+                return ToHexString();
+
+            return format;
+        }
+
+        public unsafe bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format)
+        {
+            if (format.Length == 0) {
+                // No specified format; go with normal stringification
+                if (destination.Length < StringBufferSize) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* destPtr = destination) {
+                    var span = ToCharSpan(destPtr);
+                    charsWritten = span.Length;
+                    // destination has been written to, as we specified it as the target buffer
+                    return true;
+                }
+            }
+
+            if (format[0] is 'X' or 'x') {
+                // TODO: Support custom zero-padding (is padded to type bit-width for now)
+                if (destination.Length < 16) {
+                    charsWritten = 0;
+                    return false;
+                }
+
+                fixed (char* s = destination) {
+                    bool lowerAlpha = format[0] == 'x';
+                    NumberStringification.Int32PartToHexString(unchecked((uint)(this >> 32)), s, lowerAlpha);
+                    NumberStringification.Int32PartToHexString(unchecked((uint)this), s + 8, lowerAlpha);
+                    charsWritten = 16;
+                    return true;
+                }
+            }
+
+            // Unknown format specifier; for parity with .NET, copy the format string
+            if (format.Length > destination.Length) {
+                charsWritten = 0;
+                return false;
+            }
+
+            format.CopyTo(destination);
+            charsWritten = format.Length;
+            return true;
+        }
+        #endregion
     }
 
     public partial struct Single
