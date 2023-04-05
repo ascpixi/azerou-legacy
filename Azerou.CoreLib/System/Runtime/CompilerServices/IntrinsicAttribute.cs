@@ -6,11 +6,6 @@
     /// </summary>
     // Only functions inside the System namespace can be implemented by the compiler.
     // Do not tag any members outside the System.* namespace with this attribute.
-    [AttributeUsage(
-        AttributeTargets.Method |
-        AttributeTargets.Property |
-        AttributeTargets.Field |
-        AttributeTargets.Constructor
-    )]
+    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Constructor)]
     internal sealed class IntrinsicAttribute : Attribute { }
 }

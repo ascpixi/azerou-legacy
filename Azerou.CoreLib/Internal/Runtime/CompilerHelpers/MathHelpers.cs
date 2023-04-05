@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace Internal.Runtime.CompilerHelpers
 {
-    // https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/System.Private.CoreLib/src/Internal/Runtime/CompilerHelpers/MathHelpers.cs#L17
+    // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/System.Private.CoreLib/src/Internal/Runtime/CompilerHelpers/MathHelpers.cs#L17
     internal static class MathHelpers
     {
         [RuntimeExport("Dbl2IntOvf")]
