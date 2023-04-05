@@ -221,8 +221,8 @@ namespace System.Runtime
 
         private static unsafe bool IsInstanceOfInterfaceViaIDynamicInterfaceCastable(MethodTable* pTargetType, object obj, bool throwing)
         {
-            var pfnIsInterfaceImplemented = (delegate*<object, MethodTable*, bool, bool>)
-                Classlib.GetClasslibFunction(ClasslibFunctionId.IDynamicCastableIsInterfaceImplemented);
+            delegate*<IDynamicInterfaceCastable, MethodTable*, bool, bool> func = &IDynamicCastableSupport.IDynamicCastableIsInterfaceImplemented;
+            var pfnIsInterfaceImplemented = (delegate*<object, MethodTable*, bool, bool>)func;
             return pfnIsInterfaceImplemented(obj, pTargetType, throwing);
         }
 
