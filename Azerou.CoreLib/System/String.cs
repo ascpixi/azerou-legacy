@@ -85,6 +85,17 @@ namespace System
 			}
 		}
 
+        public static unsafe implicit operator ReadOnlySpan<char>(string? value)
+        {
+            if(value == null) {
+                return ReadOnlySpan<char>.Empty;
+            }
+
+            fixed(char* self = value) {
+                return new ReadOnlySpan<char>(self, value.Length);
+            }
+        }
+
         #region Constructors
 #pragma warning disable 824
         // These constructors are marked as extern, because they will be swapped by
@@ -253,6 +264,35 @@ namespace System
                     return hash1 + (hash2 * 1566083941);
                 }
             }
+        }
+
+        /// <summary>
+        /// Copies the contents of this string into the destination span.
+        /// </summary>
+        /// <param name="destination">The span into which to copy this string's contents.</param>
+        /// <returns><see langword="true"/> if the data was copied; <see langword="false"/> if the destination was too short to fit the contents of the string.</returns>
+        public unsafe bool TryCopyTo(Span<char> destination)
+        {
+            if(destination.Length < Length) {
+                return false;
+            }
+
+            fixed (char* self = this)
+            fixed (char* destPtr = destination)
+                Platform.CopyMemory(self, destPtr, (ulong)(Length * sizeof(char)));
+
+            return true;
+        }
+
+        /// <summary>
+        /// Copies the contents of this string into the destination span.
+        /// </summary>
+        /// <param name="destination">The span into which to copy this string's contents.</param>
+        /// <exception cref="ArgumentException">The destination span is shorter than the source string.</exception>
+        public void CopyTo(Span<char> destination)
+        {
+            if (!TryCopyTo(destination))
+                throw new ArgumentException($"The given destination span of size {destination.Length} is too small to fit source string of size {Length}.", nameof(destination));
         }
 
         //// TODO: This
