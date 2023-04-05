@@ -87,11 +87,11 @@ namespace System.Collections.Generic
         }
 
         /// <summary>
-        /// Adds a new node containing the specified value before the specified existing node in the LinkedList<T>.
+        /// Adds a new node containing the specified value before the specified existing node in the <see cref="LinkedList{T}"/>.
         /// </summary>
-        /// <param name="node"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <param name="node">The <see cref="LinkedListNode{T}"/> before which to insert a new <see cref="LinkedListNode{T}"/> containing <paramref name="value"/>.</param>
+        /// <param name="value">The value to add to the <see cref="LinkedList{T}"/>.</param>
+        /// <returns>The new <see cref="LinkedListNode{T}"/> containing <paramref name="value"/>.</returns>
         public LinkedListNode<T> AddBefore(LinkedListNode<T> node, T value)
         {
             ValidateNode(node);
@@ -103,6 +103,11 @@ namespace System.Collections.Generic
             return result;
         }
 
+        /// <summary>
+        /// Adds the specified new node before the specified existing node in the <see cref="LinkedList{T}"/>.
+        /// </summary>
+        /// <param name="node">The <see cref="LinkedListNode{T}"/> before which to insert <paramref name="newNode"/>.</param>
+        /// <param name="newNode">The new <see cref="LinkedListNode{T}"/> to add to the <see cref="LinkedList{T}"/>.</param>
         public void AddBefore(LinkedListNode<T> node, LinkedListNode<T> newNode)
         {
             ValidateNode(node);
@@ -114,6 +119,11 @@ namespace System.Collections.Generic
             }
         }
 
+        /// <summary>
+        /// Adds a new node containing the specified value at the start of the <see cref="LinkedList{T}"/>.
+        /// </summary>
+        /// <param name="value">The value to add at the start of the <see cref="LinkedList{T}"/>.</param>
+        /// <returns>The new <see cref="LinkedListNode{T}"/> containing <paramref name="value"/>.</returns>
         public LinkedListNode<T> AddFirst(T value)
         {
             var result = new LinkedListNode<T>(this, value);
@@ -127,6 +137,10 @@ namespace System.Collections.Generic
             return result;
         }
 
+        /// <summary>
+        /// Adds the specified new node at the start of the <see cref="LinkedList{T}"/>.
+        /// </summary>
+        /// <param name="node">The new <see cref="LinkedListNode{T}"/> to add at the start of the <see cref="LinkedList{T}"/>.</param>
         public void AddFirst(LinkedListNode<T> node)
         {
             ValidateNewNode(node);
@@ -141,6 +155,11 @@ namespace System.Collections.Generic
             node.list = this;
         }
 
+        /// <summary>
+        /// Adds a new node containing the specified value at the end of the <see cref="LinkedList{T}"/>.
+        /// </summary>
+        /// <param name="value">The value to add at the end of the <see cref="LinkedList{T}"/>.</param>
+        /// <returns>The new <see cref="LinkedListNode{T}"/> containing <paramref name="value"/>.</returns>
         public LinkedListNode<T> AddLast(T value)
         {
             var result = new LinkedListNode<T>(this, value);
@@ -153,6 +172,10 @@ namespace System.Collections.Generic
             return result;
         }
 
+        /// <summary>
+        /// Adds the specified new node at the end of the <see cref="LinkedList{T}"/>.
+        /// </summary>
+        /// <param name="node">The new <see cref="LinkedListNode{T}"/> to add at the end of the <see cref="LinkedList{T}"/>.</param>
         public void AddLast(LinkedListNode<T> node)
         {
             ValidateNewNode(node);
@@ -166,6 +189,9 @@ namespace System.Collections.Generic
             node.list = this;
         }
 
+        /// <summary>
+        /// Removes all nodes from the <see cref="LinkedList{T}"/>.
+        /// </summary>
         public void Clear()
         {
             LinkedListNode<T>? current = head;
@@ -211,6 +237,11 @@ namespace System.Collections.Generic
             }
         }
 
+        /// <summary>
+        /// Finds the first node that contains the specified value.
+        /// </summary>
+        /// <param name="value">The value to locate in the <see cref="LinkedList{T}"/>.</param>
+        /// <returns>The first <see cref="LinkedListNode{T}"/> that contains the specified value, if found; otherwise, <see langword="null"/>.</returns>
         public LinkedListNode<T>? Find(T value)
         {
             LinkedListNode<T>? node = head;
@@ -237,6 +268,11 @@ namespace System.Collections.Generic
             return null;
         }
 
+        /// <summary>
+        /// Finds the last node that contains the specified value.
+        /// </summary>
+        /// <param name="value">The value to locate in the <see cref="LinkedList{T}"/>.</param>
+        /// <returns>The last <see cref="LinkedListNode{T}"/> that contains the specified value, if found; otherwise, <see langword="null"/>.</returns>
         public LinkedListNode<T>? FindLast(T value)
         {
             if (head == null)
@@ -289,6 +325,10 @@ namespace System.Collections.Generic
             InternalRemoveNode(node);
         }
 
+        /// <summary>
+        /// Removes the node at the start of the <see cref="LinkedList{T}"/>.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The <see cref="LinkedList{T}"/> is empty.</exception>
         public void RemoveFirst()
         {
             if (head == null)
@@ -297,6 +337,10 @@ namespace System.Collections.Generic
             InternalRemoveNode(head);
         }
 
+        /// <summary>
+        /// Removes the node at the end of the <see cref="LinkedList{T}"/>.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The <see cref="LinkedList{T}"/> is empty.</exception>
         public void RemoveLast()
         {
             if (head == null) 
@@ -460,7 +504,9 @@ namespace System.Collections.Generic
         }
     }
 
-    // Note following class is not serializable since we customized the serialization of LinkedList.
+    /// <summary>
+    /// Represents a node in a <see cref="LinkedList{T}"/>.
+    /// </summary>
     public sealed class LinkedListNode<T>
     {
         internal LinkedList<T>? list;
@@ -468,6 +514,10 @@ namespace System.Collections.Generic
         internal LinkedListNode<T>? prev;
         internal T item;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LinkedListNode{T}"/> class, containing the specified value.
+        /// </summary>
+        /// <param name="value">The value to contain in the <see cref="LinkedListNode{T}"/>.</param>
         public LinkedListNode(T value)
         {
             item = value;
@@ -479,18 +529,28 @@ namespace System.Collections.Generic
             item = value;
         }
 
-        public LinkedList<T>? List {
-            get { return list; }
-        }
+        /// <summary>
+        /// Gets the <see cref="LinkedList{T}"/> that the <see cref="LinkedListNode{T}"/> belongs to.
+        /// </summary>
+        public LinkedList<T>? List => list;
 
+        /// <summary>
+        /// Gets the next node in the <see cref="LinkedList{T}"/>.
+        /// </summary>
         public LinkedListNode<T>? Next {
             get { return next == null || next == list!.head ? null : next; }
         }
 
+        /// <summary>
+        /// Gets the previous node in the <see cref="LinkedList{T}"/>.
+        /// </summary>
         public LinkedListNode<T>? Previous {
             get { return prev == null || this == list!.head ? null : prev; }
         }
 
+        /// <summary>
+        /// Gets the value contained in the node.
+        /// </summary>
         public T Value {
             get { return item; }
             set { item = value; }

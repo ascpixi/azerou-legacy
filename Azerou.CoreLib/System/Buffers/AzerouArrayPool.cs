@@ -9,34 +9,41 @@ namespace System.Buffers
     /// </summary>
     internal class AzerouArrayPool<T> : ArrayPool<T>
     {
-        List<T[]?> availableArrays = new();
-        List<int> takenIndexes = new();
-
-        public AzerouArrayPool()
-        {
-        }
+        readonly List<T[]?> availableArrays = new();
+        readonly LinkedList<int> takenIndexes = new();
 
         public override T[] Rent(int minimumLength)
         {
-            for (int i = availableArrays.Count - 1; i >= 0; i--) {
-                var available = availableArrays[i];
+            lock (availableArrays) {
+                for (int i = availableArrays.Count - 1; i >= 0; i--) {
+                    var available = availableArrays[i];
 
-                if (available != null && available.Length > minimumLength) {
-                    availableArrays[i] = null;
-                    takenIndexes.Add(i);
-                    return available;
+                    if (available != null && available.Length > minimumLength) {
+                        availableArrays[i] = null;
+
+                        lock(takenIndexes) {
+                            takenIndexes.AddLast(i);
+                        }
+
+                        return available;
+                    }
+                }
+
+                lock (takenIndexes) {
+                    takenIndexes.AddLast(availableArrays.Count);
+                    availableArrays.Add(null);
                 }
             }
 
-            takenIndexes.Add(availableArrays.Count);
-            availableArrays.Add(null);
             return new T[minimumLength];
         }
 
         public override void Return(T[] array, bool clearArray = false)
         {
-            availableArrays[takenIndexes[^1]] = array;
-            takenIndexes.RemoveAt(takenIndexes[^1]);
+            lock (availableArrays) {
+                availableArrays[takenIndexes.Last!.Value] = array;
+                takenIndexes.RemoveLast();
+            }
         }
     }
 }
