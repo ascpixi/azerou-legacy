@@ -70,6 +70,11 @@ namespace System
 		public static readonly string Empty = "";
 
         /// <summary>
+        /// The maximum length, in characters, of a string.
+        /// </summary>
+        internal const int MaxLength = 0x3FFFFFDF;
+
+        /// <summary>
         /// Gets the number of characters in the current String object.
         /// </summary>
         public int Length {
