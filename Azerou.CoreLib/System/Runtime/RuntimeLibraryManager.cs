@@ -68,8 +68,6 @@ namespace System.Runtime
                 (IntPtr*)0, // TODO: https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/Bootstrap/main.cpp#L122
                 0
             );
-
-            CoffNativeCodeManager.Global = new CoffNativeCodeManager(imageBase);
         }
 
         static unsafe void InitializeModules(IntPtr osModule, IntPtr* pModuleHeaders, uint count, IntPtr* pClasslibFunctions, uint nClasslibFunctions)
