@@ -16,6 +16,9 @@ namespace System.Runtime.NAOT
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
+        // This implementation is just for completeness sake. It won't realistically
+        // be called from Azerou (we don't need classlib functionality, as the core
+        // library is compiled in using a shared project).
         public unsafe static void* GetClasslibFunction(ClasslibFunctionId id)
         {
             switch (id) {
@@ -28,30 +31,34 @@ namespace System.Runtime.NAOT
                     return func;
                 }
                 case ClasslibFunctionId.UnhandledExceptionHandler: {
-                    return (void*)0;
+                    return null;
                 }
                 case ClasslibFunctionId.AppendExceptionStackFrame: {
-                    return (void*)0;
+                    return null;
                 }
                 case ClasslibFunctionId.GetSystemArrayEEType: {
                     delegate*<MethodTable*> func = &Array.GetSystemArrayEEType;
                     return func;
                 }
                 case ClasslibFunctionId.OnFirstChanceException: {
+                    return null;
                 }
                 case ClasslibFunctionId.OnUnhandledException: {
-
+                    return null;
                 }
                 case ClasslibFunctionId.IDynamicCastableIsInterfaceImplemented: {
                     delegate*<IDynamicInterfaceCastable, MethodTable*, bool, bool> func = &IDynamicCastableSupport.IDynamicCastableIsInterfaceImplemented;
                     return func;
                 }
                 case ClasslibFunctionId.IDynamicCastableGetInterfaceImplementation: {
-
+                    delegate*<IDynamicInterfaceCastable, MethodTable*, ushort, nint> func = &IDynamicCastableSupport.IDynamicCastableGetInterfaceImplementation;
+                    return func;
                 }
                 default:
                     break;
             }
+
+            return null;
         }
     }
 }
