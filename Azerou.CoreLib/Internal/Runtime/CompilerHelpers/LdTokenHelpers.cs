@@ -8,6 +8,7 @@ namespace Internal.Runtime.CompilerHelpers
     /// <summary>
     /// These methods are used to implement ldtoken instruction.
     /// </summary>
+    // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/System.Private.CoreLib/src/Internal/Runtime/CompilerHelpers/LdTokenHelpers.cs#L13
     internal static class LdTokenHelpers
     {
         private static RuntimeTypeHandle GetRuntimeTypeHandle(IntPtr pEEType)
@@ -29,10 +30,9 @@ namespace Internal.Runtime.CompilerHelpers
             return returnValue;
         }
 
-        // TODO: this!
-        //private static Type GetRuntimeType(IntPtr pEEType)
-        //{
-        //    return Type.GetTypeFromEETypePtr(new EETypePtr(pEEType));
-        //}
+        private static unsafe Type GetRuntimeType(IntPtr pEEType)
+        {
+            return Type.GetTypeFromHandle(new RuntimeTypeHandle((MethodTable*)pEEType))!;
+        }
     }
 }
