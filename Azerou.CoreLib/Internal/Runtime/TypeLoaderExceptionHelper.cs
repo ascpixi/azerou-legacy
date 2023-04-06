@@ -25,12 +25,12 @@ namespace Internal.Runtime
 
         public static Exception CreateTypeLoadException(ExceptionStringID id, string typeName, string moduleName)
         {
-            return new TypeLoadException(GetFormattedString(id, typeName, moduleName), typeName);
+            return new TypeLoadException(GetFormattedString(id, typeName, moduleName));
         }
 
         public static Exception CreateTypeLoadException(ExceptionStringID id, string typeName, string moduleName, string messageArg)
         {
-            return new TypeLoadException(GetFormattedString(id, typeName, moduleName, messageArg), typeName);
+            return new TypeLoadException(GetFormattedString(id, typeName, moduleName, messageArg));
         }
 
         public static Exception CreateMissingFieldException(ExceptionStringID id, string fieldName)
@@ -45,7 +45,7 @@ namespace Internal.Runtime
 
         public static Exception CreateFileNotFoundException(ExceptionStringID id, string fileName)
         {
-            throw new System.IO.FileNotFoundException(GetFormattedString(id, fileName), fileName);
+            throw new System.IO.FileNotFoundException(GetFormattedString(id, fileName));
         }
 
         public static Exception CreateInvalidProgramException(ExceptionStringID id)
@@ -68,23 +68,23 @@ namespace Internal.Runtime
         {
             switch (id) {
                 case ExceptionStringID.ClassLoadGeneral:
-                    return "Could not load type '" + s0 + "' from assembly '" + s1 + "'.";
+                    return $"Could not load type '{s0}' from assembly '{s1}'.";
                 case ExceptionStringID.ClassLoadExplicitGeneric:
-                    return "Could not load type '" + s0 + "' from assembly '" + s1 + "' because generic types cannot have explicit layout.";
+                    return $"Could not load type '{s0}' from assembly '{s1}' because generic types cannot have explicit layout.";
                 case ExceptionStringID.ClassLoadBadFormat:
-                    return "Could not load type '" + s0 + "' from assembly '" + s1 + "' because the format is invalid.";
+                    return $"Could not load type '{s0}' from assembly '{s1}' because the format is invalid.";
                 case ExceptionStringID.ClassLoadValueClassTooLarge:
-                    return "Array of type '" + s0 + "' from assembly '" + s1  +"' cannot be created because base value type is too large.";
+                    return $"Array of type '{s0}' from assembly '{s1}' cannot be created because base value type is too large.";
                 case ExceptionStringID.ClassLoadExplicitLayout:
-                    return "Could not load type '" + s0 + "' from assembly '" + s1 + "' because it contains an object field at offset " + s2 + " that is incorrectly aligned or overlapped by a non-object field.";
+                    return $"Could not load type '{s0}' from assembly '{s1}' because it contains an object field at offset {s2} that is incorrectly aligned or overlapped by a non-object field.";
                 case ExceptionStringID.ClassLoadRankTooLarge:
-                    return "'" + s0 + "' from assembly '{1}' has too many dimensions.";
+                    return $"'{s0}' from assembly '{s1}' has too many dimensions.";
                 case ExceptionStringID.InvalidProgramDefault:
                     return "Common Language Runtime detected an invalid program.";
                 case ExceptionStringID.InvalidProgramSpecific:
-                    return "Common Language Runtime detected an invalid program. The body of method '" + s0 + "' is invalid.";
+                    return $"Common Language Runtime detected an invalid program. The body of method '{s0}' is invalid.";
                 case ExceptionStringID.InvalidProgramVararg:
-                    return "Method '" + s0 + "' has a variable argument list. Variable argument lists are not supported in .NET Core.";
+                    return $"Method '{s0}' has a variable argument list. Variable argument lists are not supported in .NET Core.";
                 case ExceptionStringID.InvalidProgramCallVirtFinalize:
                     return "Object.Finalize() can not be called directly. It is only callable by the runtime.";
                 case ExceptionStringID.InvalidProgramNonStaticMethod:
@@ -96,19 +96,19 @@ namespace Internal.Runtime
                 //case ExceptionStringID.InvalidProgramMultipleCallConv:
                 //    return SR.InvalidProgram_MultipleCallConv;
                 case ExceptionStringID.MissingField:
-                    return "Field not found: '" + s0 + "'.";
+                    return $"Field not found: '{s0}'.";
                 case ExceptionStringID.MissingMethod:
-                    return "Method not found: '" + s0 + "'.";
+                    return $"Method not found: '{s0}'.";
                 case ExceptionStringID.FileLoadErrorGeneric:
-                    return "Could not find file '" + s0 + "'.";
+                    return $"Could not find file '{s0}'.";
                 case ExceptionStringID.BadImageFormatGeneric:
                     return "Format of the executable or library is invalid.";
                 //case ExceptionStringID.MarshalDirectiveGeneric:
                 //    return "Marshaling directives are invalid.";
                 default:
-                    Debug.LogWarning("Exception string ID " + (int)id + " unrecognized; can't create an exception message. Using a generic message instead.");
+                    Debug.LogWarning($"Exception string ID {(int)id} unrecognized; can't create an exception message. Using a generic message instead.");
                     //Debug.Assert(false);
-                    return "An exception ID of " + (int)id + " has been thrown.";
+                    return $"An exception ID of {(int)id} has been thrown.";
             }
         }
     }
