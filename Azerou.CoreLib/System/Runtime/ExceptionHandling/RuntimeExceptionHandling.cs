@@ -10,8 +10,6 @@ using System.Runtime.InteropServices;
 using System.Runtime.NAOT;
 using Internal.Runtime;
 
-using OSCONTEXT = System.Runtime.NAOT.CPUContext;
-
 // Disable: Filter expression is a constant. We know. We just can't do an unfiltered catch.
 #pragma warning disable 7095
 
@@ -41,7 +39,8 @@ namespace System.Runtime.ExceptionHandling
                 exception = new NullReferenceException();
             }
             else if(exceptionObj is not Exception) {
-                Debug.LogError("Attempted to throw an object of type " + exceptionObj.GetType().)
+                Debug.LogError($"Attempted to throw an object of type {exceptionObj.GetType()}.");
+                exception = new Exception(exceptionObj.ToString());
             }
         }
 
