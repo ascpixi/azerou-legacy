@@ -39,6 +39,12 @@
     <MASM Include="src\exception_funclet.asm">
       <Filter>Source Files</Filter>
     </MASM>
+    <MASM Include="cid.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="universal_transition.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\interrupts.c">
@@ -50,5 +56,10 @@
     <ClCompile Include="src\interlocked.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="coreclr_macros.inc">
+      <Filter>Source Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

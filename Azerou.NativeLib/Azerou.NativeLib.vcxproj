@@ -11,6 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <MASM Include="cid.asm" />
     <MASM Include="src\exceptions.asm" />
     <MASM Include="src\exception_funclet.asm" />
     <MASM Include="src\fmath.asm" />
@@ -21,11 +22,15 @@
     <MASM Include="src\memory.asm" />
     <MASM Include="src\simd.asm" />
     <MASM Include="src\x86.asm" />
+    <MASM Include="universal_transition.asm" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\interlocked.c" />
     <ClCompile Include="src\interrupts.c" />
     <ClCompile Include="src\io.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="coreclr_macros.inc" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
