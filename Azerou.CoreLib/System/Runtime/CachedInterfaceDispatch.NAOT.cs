@@ -238,7 +238,7 @@ namespace System.Runtime
             &RhpInterfaceDispatch64
         };
 
-
+        // These are defined in "cid.asm" of Azerou.NativeLib.
         [DllImport("*")] extern static void RhpInterfaceDispatch1();
         [DllImport("*")] extern static void RhpInterfaceDispatch2();
         [DllImport("*")] extern static void RhpInterfaceDispatch4();

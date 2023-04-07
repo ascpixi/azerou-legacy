@@ -1,22 +1,11 @@
 ; cid.asm - Cached Interface Dispatch Assembly stubs
 ; Arguments are stored in RCX, RDX, etc...
 
-; This macro is copied directly from CoreCLR. It effectively is a "jmp rax"
-; instruction, with a REX.W prefix. This prefix does not do anything as far
-; as the CPU is concerned, but it makes the instruction an epilogue marker
-; for stack walkers. When (if) we implement our own stack walker, this will
-; already take care of the epilogues in these stubs.
-;       See more:
-;           https://stackoverflow.com/questions/36788685/meaning-of-rex-w-prefix-before-amd64-jmp-ff25
-;           https://github.com/dotnet/runtime/blob/v7.0.2/src/native/corehost/ijwhost/amd64/asmmacros.inc#L149
-TAILJMP_RAX TEXTEQU <DB 048h, 0FFh, 0E0h>
-
-; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/AsmOffsets.h#L63
-OFFSETOF__InterfaceDispatchCell__m_pCache equ 8
+include coreclr_macros.inc
 
 ; Stub dispatch routine for dispatch to a vtable slot
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L74
-RhpVTableOffsetDispatch PROC
+LEAF_ENTRY RhpVTableOffsetDispatch, _TEXT
 	; r10 currently contains the indirection cell address.
     ; load rax to point to the vtable offset (which is stored in the m_pCache field).
     mov     rax, [r10 + OFFSETOF__InterfaceDispatchCell__m_pCache]
@@ -29,5 +18,53 @@ RhpVTableOffsetDispatch PROC
     mov     rax, [rax]
 
     TAILJMP_RAX
-RhpVTableOffsetDispatch ENDP
+LEAF_END RhpVTableOffsetDispatch, _TEXT
+
+; Macro that generates a stub consuming a cache with the given number of entries.
+; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L24
+DEFINE_INTERFACE_DISPATCH_STUB macro entries
+    StubName textequ @CatStr( RhpInterfaceDispatch, entries )
+    StubAVLocation textequ @CatStr( RhpInterfaceDispatchAVLocation, entries )
+
+    LEAF_ENTRY StubName, _TEXT
+        ; r10 currently contains the indirection cell address.
+        ; load r11 to point to the cache block.
+        mov     r11, [r10 + OFFSETOF__InterfaceDispatchCell__m_pCache]
+
+        ; Load the MethodTable from the object instance in rcx.
+        ALTERNATE_ENTRY StubAVLocation
+        mov     rax, [rcx]
+
+        CurrentEntry = 0
+        while CurrentEntry lt entries
+            CHECK_CACHE_ENTRY %CurrentEntry
+            CurrentEntry = CurrentEntry + 1
+        endm
+
+        ; r10 still contains the indirection cell address.
+        jmp RhpInterfaceDispatchSlow
+    LEAF_END StubName, _TEXT
+endm ; DEFINE_INTERFACE_DISPATCH_STUB
+
+DEFINE_INTERFACE_DISPATCH_STUB 1
+DEFINE_INTERFACE_DISPATCH_STUB 2
+DEFINE_INTERFACE_DISPATCH_STUB 4
+DEFINE_INTERFACE_DISPATCH_STUB 8
+DEFINE_INTERFACE_DISPATCH_STUB 16
+DEFINE_INTERFACE_DISPATCH_STUB 32
+DEFINE_INTERFACE_DISPATCH_STUB 64
+
+; Defined in CachedInterfaceDispatch.cs
+EXTERN RhpCidResolve : PROC
+
+; Cache miss case, call the runtime to resolve the target and update the cache.
+; Use universal transition helper to allow an exception to flow out of resolution
+; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L105
+LEAF_ENTRY RhpInterfaceDispatchSlow, _TEXT
+    ; r10 contains indirection cell address, move to r11 where it will be passed by
+    ; the universal transition thunk as an argument to RhpCidResolve
+    mov r11, r10
+    lea r10, RhpCidResolve
+    jmp RhpUniversalTransition_DebugStepTailCall
+LEAF_END RhpInterfaceDispatchSlow, _TEXT
 

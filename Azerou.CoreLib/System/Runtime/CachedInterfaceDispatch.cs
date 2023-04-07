@@ -10,6 +10,7 @@ using Internal.Runtime;
 
 namespace System.Runtime
 {
+    // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime.Base/src/System/Runtime/CachedInterfaceDispatch.cs#L12
     internal static unsafe partial class CachedInterfaceDispatch
     {
         [RuntimeExport("RhpCidResolve")]
