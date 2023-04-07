@@ -12,9 +12,6 @@
 ;           https://github.com/dotnet/runtime/blob/v7.0.2/src/native/corehost/ijwhost/amd64/asmmacros.inc#L149
 TAILJMP_RAX TEXTEQU <DB 048h, 0FFh, 0E0h>
 
-; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/AsmOffsets.h#L63
-OFFSETOF__InterfaceDispatchCell__m_pCache equ 8
-
 ; Define function entry/end macros.
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/vm/amd64/AsmMacros.inc#L114
 LEAF_ENTRY macro Name, Section

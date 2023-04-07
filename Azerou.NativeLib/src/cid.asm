@@ -3,6 +3,9 @@
 
 include coreclr_macros.inc
 
+; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/AsmOffsets.h#L63
+OFFSETOF__InterfaceDispatchCell__m_pCache equ 8
+
 ; Stub dispatch routine for dispatch to a vtable slot
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L74
 LEAF_ENTRY RhpVTableOffsetDispatch, _TEXT
