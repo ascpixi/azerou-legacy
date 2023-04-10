@@ -1,9 +1,5 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-// https://github.com/dotnet/corert/blob/master/src/System.Private.CoreLib/src/Internal/Runtime/CompilerHelpers/ArrayHelpers.cs
-
-using Internal.Runtime.CompilerServices;
-using System;
+﻿using System;
+using System.Diagnostics;
 using System.Runtime;
 using System.Runtime.CompilerServices;
 
@@ -22,8 +18,8 @@ namespace Internal.Runtime.CompilerHelpers
         public static unsafe Array NewObjArray(IntPtr pEEType, int nDimensions, int* pDimensions)
         {
             var eeType = new EETypePtr(pEEType);
-            //Debug.Assert(eeType.IsArray);
-            //Debug.Assert(nDimensions > 0);
+            Debug.Assert(eeType.Pointer->IsArray);
+            Debug.Assert(nDimensions > 0);
 
             if (eeType.IsSzArray) {
                 var v = RuntimeExports.RhpNewArray(eeType.Pointer, pDimensions[0]);
@@ -48,8 +44,7 @@ namespace Internal.Runtime.CompilerHelpers
                 if (rank < nDimensions) {
                     for (int i = 0; i < rank; i++) {
                         if (pDimensions[2 * i] != 0)
-                            return null;
-                        //throw new PlatformNotSupportedException(SR.Arg_NotSupportedNonZeroLowerBound);
+                            throw new PlatformNotSupportedException("Arrays with non-zero lower bounds are not supported.");
 
                         pDimensions[i] = pDimensions[(2 * i) + 1];
                     }
@@ -61,12 +56,10 @@ namespace Internal.Runtime.CompilerHelpers
                     int length = pDimensions[0];
                     if (length < 0) {
                         // Compat: we need to throw OverflowException. Array.CreateInstance would throw ArgumentOutOfRange
-                        //throw new OverflowException();
+                        throw new OverflowException();
                     }
 
                     var elementTypeHandle = new RuntimeTypeHandle(eeType.ArrayElementType);
-                    return null;
-                    //return Array.CreateInstance(Type.GetTypeFromHandle(elementTypeHandle), length);
                 }
 
                 return Array.NewMultiDimensionalArray(eeType, pDimensions, rank);
