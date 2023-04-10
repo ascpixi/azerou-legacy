@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Azerou.Build": {
+      "commandName": "Project",
+      "commandLineArgs": "--run true --profile $(Configuration)"
+    }
+  }
+}

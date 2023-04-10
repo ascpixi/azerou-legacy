@@ -1,5 +1,5 @@
 ﻿<!-- The Azerou C# project file. Please avoid modifying this file from IDE GUIs. -->
-<Project Sdk="Microsoft.NET.Sdk" DefaultTargets="AzerouBuildStart">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<!-- Azerou kernel compilation options -->
 	<PropertyGroup>
@@ -20,7 +20,8 @@
 	</PropertyGroup>
 	
     <PropertyGroup>
-        <TargetFramework>net7.0</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net7.0</TargetFramework>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <OutputType>Library</OutputType>
@@ -78,112 +79,6 @@
 		<BuildDir>$(ProjectDir)..\bin</BuildDir>
 	</PropertyGroup>
 	
-	<!--──────────────────── AZEROU BUILD TARGETS ─────────────────────-->
-	<!-- The main MSBuild target for the Azerou kernel. -->
-	<Target Name="AzerouBuildStart">
-		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
-		<Message Text="[azerou:AzerouBuildStart] Build started." Importance="high"></Message>
-		<!--<CallTarget Targets="BuildAzerou"></CallTarget>-->
-		<CallTarget Targets="StartDebug" Condition="$(ShouldDebugAfterBuild) == 'true'"></CallTarget>
-	</Target>
-
-	<!-- Builds the whole Azerou solution. -->
-	<Target Name="BuildAzerou">
-		<Message Importance="high" Text="[azerou:BuildAzerou] Building all projects..."></Message>
-		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
-		<Exec Command="dotnet publish -r win-x64 -c $(Configuration)"></Exec>
-		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
-		<Message Importance="high" Text="[azerou:BuildAzerou] Creating the ISO..."></Message>
-		<CallTarget Targets="CreateISO"></CallTarget>
-	</Target>
-
-	<!-- Builds the project, and then launches QEMU to debug the OS. -->
-	<!-- Used with the "Azerou Debugger" launch profile. -->
-	<Target Name="StartDebug">
-		<CallTarget Targets="GetRunPrerequisites"></CallTarget>
-		<Message Importance="high" Text="──────────────────────────────────────────────────────────"></Message>
-		<Message Text="[azerou:StartDebug] Running executable..." Importance="high"></Message>
-	</Target>
-
-	<!-- Creates a bootable ISO with the EFI bootloader and the OS files. -->
-	<Target Name="CreateISO">
-		<Exec Command="mkdir bin\iso 2&gt;nul" ContinueOnError="true"></Exec>
-		<Exec Command="fsutil file createnew fat.img 1474560" WorkingDirectory=".\bin\"></Exec>
-		<Exec Command="&quot;$(BuildEnv)\mtools\mformat&quot; -i fat.img -f 1440 ::"></Exec>
-		<Exec Command="&quot;$(BuildEnv)\mtools\mmd&quot; -i fat.img ::/EFI"></Exec>
-		<Exec Command="&quot;$(BuildEnv)\mtools\mmd&quot; -i fat.img ::/EFI/BOOT"></Exec>
-		
-		<!-- TODO: find out where NAOT drops our EFI file and point this to that -->
-		<Exec Command="&quot;$(BuildEnv)\mtools\mcopy&quot; -i fat.img BOOTX64.EFI ::/EFI/BOOT"></Exec>
-	</Target>
-
-	<!-- Downloads external tools that are required to build Azerou. -->
-	<Target Name="GetPrerequisites">
-		<!-- Create build folder structure -->
-		<MakeDir Directories="$(BuildDir)" Condition="!Exists('$(BuildDir)')" />
-		<MakeDir Directories="$(BuildEnv)" Condition="!Exists('$(BuildEnv)')" />
-		<MakeDir Directories="$(BuildEnv)\work" Condition="!Exists('$(BuildEnv)\work')" />
-
-		<CallTarget Targets="GetBuildPrerequisites"></CallTarget>
-
-		<CallTarget Condition="$(ShouldDebugAfterBuild) == 'true'" Targets="GetRunPrerequisites" />
-	</Target>
-	
-	<!-- Downloads external tools that are required to run and debug Azerou after building. -->
-	<Target Name="GetRunPrerequisites">
-		<CallTarget Targets="GetOVMF" Condition="!Exists('$(BuildEnv)\ovmf')"></CallTarget>
-		
-		<!-- Check if QEMU is on the system PATH -->
-		<Exec Command="qemu-system-x86_64.exe --version &gt; nul" IgnoreExitCode="True">
-			<Output TaskParameter="ExitCode" PropertyName="QemuExitCode" />
-		</Exec>
-
-		<Error Condition="'$(QemuExitCode)' != '0'" Text="QEMU is not installed. Please install it and add it to the system PATH in order to run Azerou."></Error>
-	</Target>
-
-	<!-- Downloads external tools that are required to build Azerou. -->
-	<Target Name="GetBuildPrerequisites">
-		<CallTarget Targets="DownloadMtools" Condition="!Exists('$(BuildEnv)\mtools')"></CallTarget>
-	</Target>
-
-	<Target Name="DownloadMtools">
-		<Message Text="──────────────────────────────────────────────────────────" Importance="high"></Message>
-		<Message Text="[azerou:DownloadMtools] GNU Mtools not found. Downloading to '..\buildenv\mtools'." Importance="high"></Message>
-
-		<DownloadFile
-			SourceUrl="https://github.com/foone/mtools_win32/releases/download/4.0.23/mtools-4.0.23-win32.zip"
-			DestinationFolder="$(BuildEnv)\work\"
-			DestinationFileName="mtools.zip" />
-
-		<Unzip
-			SourceFiles="$(BuildEnv)\work\mtools.zip"
-			DestinationFolder="$(BuildEnv)\mtools" />
-
-		<Delete Files="$(BuildEnv)\work\mtools.zip" />
-	</Target>
-	
-	<!-- Downloads OVMF, which is required for full QEMU UEFI emulation. -->
-	<Target Name="GetOVMF">
-		<Message Text="──────────────────────────────────────────────────────────" Importance="high"></Message>
-		<Message Text="[azerou:GetOVMF] QEMU OVMF not found. Downloading to '..\buildenv\ovmf'." Importance="high"></Message>
-
-		<!-- Download OVMF -->
-		<DownloadFile SourceUrl="https://efi.akeo.ie/OVMF/OVMF-X64.zip"
-					  DestinationFolder="$(BuildEnv)\work\"
-					  Condition="!(Exists('$(BuildEnv)\work\OVMF-x64.zip'))"
-					  DestinationFileName="OVMF-x64.zip" />
-
-		<!-- Unzip the downloaded archive -->
-		<Unzip SourceFiles="$(BuildEnv)\work\OVMF-x64.zip"
-			   DestinationFolder="$(BuildEnv)\ovmf" />
-	</Target>
-
-	<!-- Modifies IL of the .NET assembly to include required modifications. -->
-	<!--<Target Name="WeaveIL" AfterTargets="Compile">-->
-	<Target Name="WeaveIL">
-		<Exec Command="$(ProjectDir)..\Azerou.ILWeaving\bin\Release\net7.0\Azerou.ILWeaving --null-assign-barrier $(NullAssignBarrierName) -i $(ProjectDir)$(OutputPath)Azerou.dll" />
-	</Target>
-
 	<!-- The project file pretends this is .NET, but it's not .NET. Remove all assembly references the .NET SDK added. -->
 	<Target Name="CustomizeReferences" BeforeTargets="BeforeCompile" AfterTargets="FindReferenceAssembliesForReferences">
 		<ItemGroup>

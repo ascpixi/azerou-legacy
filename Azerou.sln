@@ -21,7 +21,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Azerou.Bootloader", "Azerou
 EndProject
 Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Azerou.Common", "Azerou.Common\Azerou.Common.shproj", "{C6725962-AC27-4AA7-9219-1AD6761299E2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Azerou.ILWeaving", "Azerou.ILWeaving\Azerou.ILWeaving.csproj", "{6233554E-067F-47D8-A68E-87FC44192EC3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Azerou.ILWeaving", "Azerou.ILWeaving\Azerou.ILWeaving.csproj", "{6233554E-067F-47D8-A68E-87FC44192EC3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Azerou.Build", "Azerou.Build\Azerou.Build.csproj", "{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -81,6 +83,18 @@ Global
 		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|x64.Build.0 = Release|Any CPU
 		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|x86.ActiveCfg = Release|Any CPU
 		{6233554E-067F-47D8-A68E-87FC44192EC3}.Release|x86.Build.0 = Release|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Debug|x64.Build.0 = Debug|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Debug|x86.Build.0 = Debug|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Release|x64.ActiveCfg = Release|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Release|x64.Build.0 = Release|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Release|x86.ActiveCfg = Release|Any CPU
+		{47F4A34E-E2F4-4B86-9496-E5BE40670AA6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
