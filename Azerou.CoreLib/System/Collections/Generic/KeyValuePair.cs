@@ -13,8 +13,7 @@ namespace System.Collections.Generic
             new KeyValuePair<TKey, TValue>(key, value);
 
         /// <summary>Used by KeyValuePair.ToString to reduce generic code</summary>
-        internal static string PairToString(object? key, object? value) =>
-            string.Create(null, stackalloc char[256], $"[{key}, {value}]");
+        internal static string PairToString(object? key, object? value) => $"[{key}, {value}]";
     }
 
     // A KeyValuePair holds a key and a value from a dictionary.
