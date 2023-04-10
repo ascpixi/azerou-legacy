@@ -13,6 +13,9 @@
 #error Unknown architecture!
 #endif
 
+#pragma warning disable CS0649
+
+
 // Provides an abstraction over platform specific calling conventions (specifically, the calling convention
 // utilized by the JIT on that platform). The caller enumerates each argument of a signature in turn, and is
 // provided with information mapping that argument into registers and/or stack locations.
@@ -25,29 +28,29 @@ namespace Internal.Runtime
 #if ARCH_AMD64
     struct ReturnBlock
     {
-        IntPtr returnValue;
+        public IntPtr returnValue;
     }
 
     struct ArgumentRegisters
     {
-        IntPtr rdx;
-        IntPtr rcx;
-        IntPtr r8;
-        IntPtr r9;
+        public IntPtr rdx;
+        public IntPtr rcx;
+        public IntPtr r8;
+        public IntPtr r9;
     }
 
     struct M128A
     {
-        IntPtr a;
-        IntPtr b;
+        public IntPtr a;
+        public IntPtr b;
     }
 
     struct FloatArgumentRegisters
     {
-        M128A d0;
-        M128A d1;
-        M128A d2;
-        M128A d3;
+        public M128A d0;
+        public M128A d1;
+        public M128A d2;
+        public M128A d3;
     }
 
     struct ArchitectureConstants
@@ -73,16 +76,16 @@ namespace Internal.Runtime
     /// </summary>
     internal struct TransitionBlock
     {
-        IntPtr m_returnBlockPadding;
-        ReturnBlock m_returnBlock;
+        public IntPtr m_returnBlockPadding;
+        public ReturnBlock m_returnBlock;
 
         public static unsafe int GetOffsetOfReturnValuesBlock()
         {
             return sizeof(IntPtr);
         }
 
-        IntPtr m_alignmentPadding;
-        IntPtr m_ReturnAddress;
+        public IntPtr m_alignmentPadding;
+        public IntPtr m_ReturnAddress;
         public static unsafe int GetOffsetOfArgumentRegisters()
         {
             return sizeof(TransitionBlock);
