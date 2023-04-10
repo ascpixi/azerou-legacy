@@ -62,18 +62,18 @@ memcmp PROC
 	mov rcx, r8  	; cmpb.size = num
 
 	repe cmpsb		; Compare (RCX) bytes between (RSI) and (RDI).
-	jnz .no_match
+	jnz no_match
 	mov rax, 1
 	pop rdi
 	pop rsi
 	ret			; return
 
-	.no_match:
+	no_match:
 		xor rax, rax
 		pop rdi
 		pop rsi
 		ret			; return
-memzero ENDP
+memcmp ENDP
 
 _TEXT ENDS
 END
