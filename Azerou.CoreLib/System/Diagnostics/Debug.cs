@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace System.Diagnostics
 {
@@ -40,10 +41,12 @@ namespace System.Diagnostics
             while (true) { }
         }
 
-        internal static void Assert(bool condition, string failMessage)
+
+        [Conditional("DEBUG")]
+        internal static void Assert(bool condition, [CallerArgumentExpression(nameof(condition))] string failMessage = null!)
         {
             if(!condition) {
-                Debug.Panic("Assertion failed: " + failMessage);
+                Panic("Assertion failed: " + failMessage);
             }
         }
 
