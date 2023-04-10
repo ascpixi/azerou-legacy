@@ -76,6 +76,16 @@ save_reg_postrsp macro Reg, Offset
     ___STACK_ADJUSTMENT_FORBIDDEN = 1
 endm
 
+; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/vm/amd64/AsmMacros.inc#L73
+save_xmm128_postrsp macro Reg, Offset
+    .errnz ___FRAME_REG_SET, save_reg_postrsp cannot be used after set_frame
+
+    movdqa  Offset[rsp], Reg
+    .savexmm128 Reg, Offset
+
+    ___STACK_ADJUSTMENT_FORBIDDEN = 1
+endm
+
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/vm/amd64/AsmMacros.inc#L103
 END_PROLOGUE macro
     .endprolog
