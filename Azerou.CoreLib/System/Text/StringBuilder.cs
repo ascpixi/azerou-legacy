@@ -187,7 +187,7 @@ namespace System.Text
             if(current == null)
                 return "";
 
-            var result = string.CreateBlank(totalLength);
+            var result = string.AllocateString(totalLength);
 
             fixed(char* str = &result._firstChar) {
                 char* strUnfixed = str; // cannot increment a fixed variable; GC shouldn't move this anyways

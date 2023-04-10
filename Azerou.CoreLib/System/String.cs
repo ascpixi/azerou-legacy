@@ -1,54 +1,11 @@
 ﻿using Internal.Runtime.CompilerServices;
+using System.Diagnostics;
 using System.Runtime;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace System
 {
-    // CONTRACT with Runtime
-    // The String type is one of the primitives understood by the compilers and runtime
-    // Data Contract: One int field, m_stringLength, the number of 2-byte wide chars that are valid
-
-    // STRING LAYOUT
-    // -------------
-    // Strings are null-terminated for easy interop with native, but the value returned by String.Length
-    // does NOT include this null character in its count.  As a result, there's some trickiness here in the
-    // layout and allocation of strings that needs explanation...
-    //
-    // String is allocated like any other array, using the RhNewArray API.  It is essentially a very special
-    // char[] object.  In order to be an array, the String MethodTable must have an 'array element size' of 2,
-    // which is setup by a special case in the binder.  Strings must also have a typical array instance
-    // layout, which means that the first field after the m_pEEType field is the 'number of array elements'
-    // field.  However, here, it is called m_stringLength because it contains the number of characters in the
-    // string (NOT including the terminating null element) and, thus, directly represents both the array
-    // length and String.Length.
-    //
-    // As with all arrays, the GC calculates the size of an object using the following formula:
-    //
-    //      obj_size = align(base_size + (num_elements * element_size), sizeof(void*))
-    //
-    // The values 'base_size' and 'element_size' are both stored in the MethodTable for String and 'num_elements'
-    // is m_stringLength.
-    //
-    // Our base_size is the size of the fixed portion of the string defined below.  It, therefore, contains
-    // the size of the m_firstChar field in it.  This means that, since our string data actually starts
-    // inside the fixed 'base_size' area, and our num_elements is equal to String.Length, we end up with one
-    // extra character at the end.  This is how we get our extra null terminator which allows us to pass a
-    // pinned string out to native code as a null-terminated string.  This is also why we don't increment the
-    // requested string length by one before passing it to RhNewArray.  There is no need to allocate an extra
-    // array element, it is already allocated here in the fixed layout of the String.
-    //
-    // Typically, the base_size of an array type is aligned up to the nearest pointer size multiple (so that
-    // array elements start out aligned in case they need alignment themselves), but we don't want to do that
-    // with String because we are allocating String.Length components with RhNewArray and the overall object
-    // size will then need another alignment, resulting in wasted space.  So the binder specially shrinks the
-    // base_size of String, leaving it unaligned in order to allow the use of that otherwise wasted space.
-    //
-    // One more note on base_size -- on 64-bit, the base_size ends up being 22 bytes, which is less than the
-    // min_obj_size of (3 * sizeof(void*)).  This is OK because our array allocator will still align up the
-    // overall object size, so a 0-length string will end up with an object size of 24 bytes, which meets the
-    // min_obj_size requirement.
-
     /// <summary>
     /// Represents text as a sequence of UTF-16 code units.
     /// </summary>
@@ -150,7 +107,7 @@ namespace System
         private static unsafe string Ctor(char* ptr, int index, int length)
         {
             char* start = ptr + index;
-            string s = CreateBlank(length);
+            string s = AllocateString(length);
 
             fixed (char* c = &s._firstChar) {
                 Platform.CopyMemory((byte*)c, (byte*)start, (ulong)length * sizeof(char));
@@ -211,8 +168,7 @@ namespace System
 #pragma warning restore 824
         #endregion
 
-        // TODO: remove duplicated method body
-        internal static unsafe string CreateBlank(int count)
+        internal static unsafe string AllocateString(int count)
         {
             var et = EETypePtr.EETypePtrOf<string>();
 
@@ -300,17 +256,257 @@ namespace System
                 throw new ArgumentException($"The given destination span of size {destination.Length} is too small to fit source string of size {Length}.", nameof(destination));
         }
 
-        //// TODO: This
-        //public static string Format(string format, params object[] args)
-        //{
-        //	var len = format.Length;
+        static unsafe void FillStringChecked(string dest, int destPos, string src)
+        {
+            Debug.Assert(dest != null);
+            Debug.Assert(src != null);
+            if (src!.Length > dest!.Length - destPos) {
+                throw new IndexOutOfRangeException();
+            }
 
-        //	for (int i = 0; i < len; i++) {
-        //		args[0].ToString();
-        //	}
+            Platform.CopyMemory(
+                dst: Unsafe.AsPointer(ref Unsafe.Add(ref dest._firstChar, destPos)),
+                src: Unsafe.AsPointer(ref src._firstChar),
+                size: (ulong)(src.Length * sizeof(char))
+            );
+        }
 
-        //	return format;
-        //}
+        #region Method Group: Concat
+        // NOTE: These methods are required by the compiler.
+
+        /// <summary>
+        /// Concatenates two specified instances of <see cref="String"/>.
+        /// </summary>
+        /// <param name="str0">The first string to concatenate.</param>
+        /// <param name="str1">The second string to concatenate.</param>
+        /// <returns>The concatenation of <paramref name="str0"/> and <paramref name="str1"/>.</returns>
+        public static string Concat(string? str0, string? str1)
+        {
+            if (IsNullOrEmpty(str0)) {
+                if (IsNullOrEmpty(str1)) {
+                    return string.Empty;
+                }
+
+                return str1!;
+            }
+
+            if (IsNullOrEmpty(str1)) {
+                return str0!;
+            }
+
+            int str0Length = str0!.Length;
+
+            string result = AllocateString(str0Length + str1!.Length);
+
+            FillStringChecked(result, 0, str0);
+            FillStringChecked(result, str0Length, str1);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Concatenates three specified instances of <see cref="String"/>.
+        /// </summary>
+        /// <param name="str0">The first string to concatenate.</param>
+        /// <param name="str1">The second string to concatenate.</param>
+        /// <param name="str2">The third string to concatenate.</param>
+        /// <returns>The concatenation of <paramref name="str0"/>, <paramref name="str1"/>, and <paramref name="str2"/>.</returns>
+        public static string Concat(string? str0, string? str1, string? str2)
+        {
+            if (IsNullOrEmpty(str0)) {
+                return Concat(str1, str2);
+            }
+
+            if (IsNullOrEmpty(str1)) {
+                return Concat(str0, str2);
+            }
+
+            if (IsNullOrEmpty(str2)) {
+                return Concat(str0, str1);
+            }
+
+            int totalLength = str0!.Length + str1!.Length + str2!.Length;
+
+            string result = AllocateString(totalLength);
+            FillStringChecked(result, 0, str0);
+            FillStringChecked(result, str0.Length, str1);
+            FillStringChecked(result, str0.Length + str1.Length, str2);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Concatenates four specified instances of <see cref="String"/>.
+        /// </summary>
+        /// <param name="str0">The first string to concatenate.</param>
+        /// <param name="str1">The second string to concatenate.</param>
+        /// <param name="str2">The third string to concatenate.</param>
+        /// <param name="str3">The fourth string to concatenate.</param>
+        /// <returns>The concatenation of <paramref name="str0"/>, <paramref name="str1"/>, <paramref name="str2"/>, and <paramref name="str3"/>.</returns>
+        public static string Concat(string? str0, string? str1, string? str2, string? str3)
+        {
+            if (IsNullOrEmpty(str0)) {
+                return Concat(str1, str2, str3);
+            }
+
+            if (IsNullOrEmpty(str1)) {
+                return Concat(str0, str2, str3);
+            }
+
+            if (IsNullOrEmpty(str2)) {
+                return Concat(str0, str1, str3);
+            }
+
+            if (IsNullOrEmpty(str3)) {
+                return Concat(str0, str1, str2);
+            }
+
+            int totalLength = str0!.Length + str1!.Length + str2!.Length + str3!.Length;
+
+            string result = AllocateString(totalLength);
+            FillStringChecked(result, 0, str0);
+            FillStringChecked(result, str0.Length, str1);
+            FillStringChecked(result, str0.Length + str1.Length, str2);
+            FillStringChecked(result, str0.Length + str1.Length + str2.Length, str3);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Concatenates the string representations of the elements in a specified <see cref="Object"/> array.
+        /// </summary>
+        /// <param name="args">An object array that contains the elements to concatenate.</param>
+        /// <returns>The concatenated string representations of the values of the elements in <paramref name="args"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="args"/> is <see langword="null"/>.</exception>
+        /// <exception cref="OutOfMemoryException">Out of memory.</exception>
+        public static string Concat(params object?[] args)
+        {
+            if(args == null) {
+                throw new ArgumentNullException(nameof(args));
+            }
+
+            if (args.Length <= 1) {
+                return args.Length == 0 ?
+                    string.Empty :
+                    args[0]?.ToString() ?? string.Empty;
+            }
+
+            // We need to get an intermediary string array
+            // to fill with each of the args' ToString(),
+            // and then just concat that in one operation.
+
+            // This way we avoid any intermediary string representations,
+            // or buffer resizing if we use StringBuilder (although the
+            // latter case is partially alleviated due to StringBuilder's
+            // linked-list style implementation)
+
+            var strings = new string[args.Length];
+
+            int totalLength = 0;
+
+            for (int i = 0; i < args.Length; i++) {
+                object? value = args[i];
+
+                string toString = value?.ToString() ?? string.Empty; // We need to handle both the cases when value or value.ToString() is null
+                strings[i] = toString;
+
+                totalLength += toString.Length;
+
+                if (totalLength < 0) // Check for a positive overflow
+                {
+                    throw new OutOfMemoryException();
+                }
+            }
+
+            // If all of the ToStrings are null/empty, just return string.Empty
+            if (totalLength == 0) {
+                return string.Empty;
+            }
+
+            string result = AllocateString(totalLength);
+            int position = 0; // How many characters we've copied so far
+
+            for (int i = 0; i < strings.Length; i++) {
+                string s = strings[i];
+
+                Debug.Assert(s != null);
+                Debug.Assert(position <= totalLength - s!.Length, "We didn't allocate enough space for the result string!");
+
+                FillStringChecked(result, position, s);
+                position += s.Length;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Concatenates the elements of a specified <see cref="String"/> array.
+        /// </summary>
+        /// <param name="values">An array of string instances.</param>
+        /// <returns>The concatenated elements of <paramref name="values"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
+        /// <exception cref="OutOfMemoryException">Out of memory.</exception>
+        public static string Concat(params string?[] values)
+        {
+            if(values == null) {
+                throw new ArgumentNullException(nameof(values));
+            }
+
+            if (values.Length <= 1) {
+                return values.Length == 0 ?
+                    string.Empty :
+                    values[0] ?? string.Empty;
+            }
+
+            // It's possible that the input values array could be changed concurrently on another
+            // thread, such that we can't trust that each read of values[i] will be equivalent.
+            // Worst case, we can make a defensive copy of the array and use that, but we first
+            // optimistically try the allocation and copies assuming that the array isn't changing,
+            // which represents the 99.999% case, in particular since string.Concat is used for
+            // string concatenation by the languages, with the input array being a params array.
+
+            // Sum the lengths of all input strings
+            long totalLengthLong = 0;
+            for (int i = 0; i < values.Length; i++) {
+                string? value = values[i];
+                if (value != null) {
+                    totalLengthLong += value.Length;
+                }
+            }
+
+            // If it's too long, fail, or if it's empty, return an empty string.
+            if (totalLengthLong > int.MaxValue) {
+                throw new OutOfMemoryException();
+            }
+            int totalLength = (int)totalLengthLong;
+            if (totalLength == 0) {
+                return string.Empty;
+            }
+
+            // Allocate a new string and copy each input string into it
+            string result = AllocateString(totalLength);
+            int copiedLength = 0;
+            for (int i = 0; i < values.Length; i++) {
+                string? value = values[i];
+                if (!string.IsNullOrEmpty(value)) {
+                    int valueLen = value!.Length;
+                    if (valueLen > totalLength - copiedLength) {
+                        copiedLength = -1;
+                        break;
+                    }
+
+                    FillStringChecked(result, copiedLength, value);
+                    copiedLength += valueLen;
+                }
+            }
+
+            // If we copied exactly the right amount, return the new string.  Otherwise,
+            // something changed concurrently to mutate the input array: fall back to
+            // doing the concatenation again, but this time with a defensive copy. This
+            // fall back should be extremely rare.
+            return copiedLength == totalLength ? result : Concat((string?[])values.Clone());
+        }
+        #endregion
 
         #region Method Group: Trim
         /// <summary>
@@ -490,7 +686,7 @@ namespace System
         /// <returns>A string in uppercase.<returns>
         public unsafe string ToUpper()
         {
-            string s = CreateBlank(Length);
+            string s = AllocateString(Length);
 
             fixed (char* sPtr = &s._firstChar) {
                 for (int i = 0; i < Length; i++) {
@@ -507,7 +703,7 @@ namespace System
         /// <returns>A string in lowercase.</returns>
         public unsafe string ToLower()
         {
-            string s = CreateBlank(Length);
+            string s = AllocateString(Length);
 
             fixed (char* sPtr = &s._firstChar) {
                 for (int i = 0; i < Length; i++) {
@@ -595,7 +791,7 @@ namespace System
                 }
             }
 
-            var filtered = CreateBlank(c);
+            var filtered = AllocateString(c);
             int j = 0;
 
             fixed (char* outstr = &filtered._firstChar) {
