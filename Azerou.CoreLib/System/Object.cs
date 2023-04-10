@@ -73,7 +73,7 @@ namespace System
         /// Gets the pointer to this object.
         /// </summary>
         /// <returns>The pointer to this object, including its raw type header information.</returns>
-        protected unsafe void* GetObjectPointer()
+        internal unsafe void* GetObjectPointer()
         {
             // We use the method table (EEType) of the object as an anchor.
             fixed(EEType** self = &ObjEEType) {
