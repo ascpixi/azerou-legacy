@@ -88,6 +88,7 @@ namespace Azerou.Bootloader
             );
 
             ExecutableInformation.ImageBase = (ulong)loadedImg->ImageBase;
+            Debug.Log("Binary image loaded in %x", ExecutableInformation.ImageBase);
 
             if(status != EFIStatus.Success) {
                 ErrorReporting.ReportProtocolOpenFail(
