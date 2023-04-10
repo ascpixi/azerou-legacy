@@ -623,7 +623,7 @@ namespace System
         public static void Clear<T>(this T[] self)
         {
             for (int i = 0; i < self.Length; i++) {
-                self[i] = default;
+                self[i] = default!;
             }
         }
 

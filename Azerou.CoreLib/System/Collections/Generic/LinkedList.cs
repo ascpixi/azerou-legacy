@@ -465,13 +465,13 @@ namespace System.Collections.Generic
 
             public T Current => _current!;
 
-            object? IEnumerator.Current {
+            object IEnumerator.Current {
                 get {
                     if (_index == 0 || (_index == _list.Count + 1)) {
                         throw new InvalidOperationException("Enumeration has either not started or has already finished.");
                     }
 
-                    return Current;
+                    return Current!;
                 }
             }
 
@@ -496,10 +496,6 @@ namespace System.Collections.Generic
                 _current = default;
                 _node = _list.head;
                 _index = 0;
-            }
-
-            public void Dispose()
-            {
             }
         }
     }

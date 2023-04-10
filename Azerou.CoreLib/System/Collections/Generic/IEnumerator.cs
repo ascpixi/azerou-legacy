@@ -28,7 +28,7 @@
 
         public T Current => list[position];
 
-        object IEnumerator.Current => list[position];
+        object IEnumerator.Current => list[position]!;
 
         public bool MoveNext()
         {
