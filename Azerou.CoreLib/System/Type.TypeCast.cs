@@ -1,5 +1,6 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+#nullable disable
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -686,7 +687,7 @@ namespace System.Runtime
         }
 
         [RuntimeExport("RhTypeCast_IsInstanceOfException")]
-        public static unsafe bool IsInstanceOfException(MethodTable* pTargetType, object? obj)
+        public static unsafe bool IsInstanceOfException(MethodTable* pTargetType, object obj)
         {
             // Based on IsInstanceOfClass_Helper
 
