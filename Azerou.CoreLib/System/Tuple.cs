@@ -398,21 +398,23 @@
         public T7 Item7 => item7;
         public TRest Rest => rest;
 
+#nullable disable // No idea why it has a problem with this constructor specifically
         public Tuple(T1 item1, T2 item2, T3 item3, T4 item4, T5 item5, T6 item6, T7 item7, TRest rest)
         {
             if (rest is not ITupleInternal) {
                 return;
             }
 
-            this.item1 = item1;
-            this.item2 = item2;
-            this.item3 = item3;
-            this.item4 = item4;
-            this.item5 = item5;
-            this.item6 = item6;
-            this.item7 = item7;
-            this.rest = rest;
+            this.item1 = item1!;
+            this.item2 = item2!;
+            this.item3 = item3!;
+            this.item4 = item4!;
+            this.item5 = item5!;
+            this.item6 = item6!;
+            this.item7 = item7!;
+            this.rest = rest!;
         }
+#nullable enable
 
         /// <summary>
         /// The number of positions in this data structure.
@@ -431,7 +433,7 @@
             4 => Item5,
             5 => Item6,
             6 => Item7,
-            _ => ((ITupleInternal)Rest)[index - 7],
+            _ => Rest == null ? null : ((ITupleInternal)Rest)[index - 7],
         };
     }
 }
