@@ -40,7 +40,7 @@ namespace System.Threading
         /// Compares two 64-bit unsigned integers for equality and, if they are equal, replaces the first value.
         /// </summary>
         /// <inheritdoc cref="CompareExchange(ref int, int, int)"/>
-        [Intrinsic, DllImport("*", EntryPoint = "Interlocked_CompareExchange64")c]
+        [Intrinsic, DllImport("*", EntryPoint = "Interlocked_CompareExchange64")]
         public static extern ulong CompareExchange(ref ulong location1, ulong value, ulong comparand);
 
         /// <summary>
