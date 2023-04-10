@@ -9,7 +9,11 @@
     <Import_RootNamespace>Azerou.CoreLib</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- NOTE: Please ensure that only wildcards are included - there shouldn't be any explicit includes for single files. -->
+    <!-- 
+        NOTE: Visual Studio support for wildcards in shared projects is broken.
+              When deleting files, please do it outside of Visual Studio. Adding files
+              to the project works fine as of VS2022.
+    -->
     <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" />
   </ItemGroup>
 </Project>
