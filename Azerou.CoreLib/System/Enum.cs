@@ -113,16 +113,16 @@ namespace System
                 
             if(!TryGetUnboxedValueOfEnumOrInteger(this, out ulong v1)) {
                 unsafe {
-                    var addr = (ulong)&o;
-                    Debug.LogWarning("Comparison of enum @ " + addr + " failed; couldn't get the 1st (this) enums underlying value.");
+                    var addr = (ulong)o.GetObjectPointer();
+                    Debug.LogWarning("Comparison of enum @ " + addr.ToPrefixedHexString() + " failed; couldn't get the 1st (this) enums underlying value.");
                     return false;
                 }
             }
 
             if(!TryGetUnboxedValueOfEnumOrInteger(o, out ulong v2)) {
                 unsafe {
-                    var addr = (ulong)&o;
-                    Debug.LogWarning("Comparison of enum @ " + addr + " failed; couldn't get the 2nd (o) enums underlying value.");
+                    var addr = (ulong)o.GetObjectPointer();
+                    Debug.LogWarning("Comparison of enum @ " + addr.ToPrefixedHexString() + " failed; couldn't get the 2nd (o) enums underlying value.");
                     return false;
                 }
             }
