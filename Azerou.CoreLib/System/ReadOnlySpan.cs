@@ -267,7 +267,12 @@ namespace System
         {
             bool retVal = false;
             if ((uint)_length <= (uint)destination.Length) {
-                Platform.CopyMemory(Unsafe.AsPointer(ref destination._reference), Unsafe.AsPointer(ref _reference), (uint)_length * (uint)sizeof(T));
+                Platform.CopyMemory(
+                    Unsafe.AsPointer(ref destination._reference),
+                    Unsafe.AsPointer(ref _reference),
+                    (uint)_length * (uint)Unsafe.SizeOf<T>()
+                );
+
                 retVal = true;
             }
             return retVal;
