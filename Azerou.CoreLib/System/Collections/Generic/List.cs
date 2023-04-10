@@ -43,6 +43,8 @@
 
         public int Count => count;
 
+        bool ICollection<T>.IsReadOnly => false;
+
         public T this[int index] {
             get {
                 if (index < 0 || index >= count)
@@ -198,5 +200,9 @@
             if (count < threshold)
                 Capacity = count;
         }
+
+        // TODO: Implement list enumerators
+        IEnumerator<T> IEnumerable<T>.GetEnumerator() => throw new NotImplementedException();
+        IEnumerator IEnumerable.GetEnumerator() => throw new NotImplementedException();
     }
 }
