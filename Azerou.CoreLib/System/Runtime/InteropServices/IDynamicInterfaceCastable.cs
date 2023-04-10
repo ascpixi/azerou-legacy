@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using Internal.Runtime;
+using System.Diagnostics;
 
 namespace System.Runtime.InteropServices
 {
@@ -54,31 +55,12 @@ namespace System.Runtime.InteropServices
     {
         internal static unsafe bool IDynamicCastableIsInterfaceImplemented(IDynamicInterfaceCastable instance, MethodTable* interfaceType, bool throwIfNotImplemented)
         {
-            return instance.IsInterfaceImplemented(new RuntimeTypeHandle(new EETypePtr(interfaceType)), throwIfNotImplemented);
+            return false;
         }
 
         internal unsafe static IntPtr IDynamicCastableGetInterfaceImplementation(IDynamicInterfaceCastable instance, MethodTable* interfaceType, ushort slot)
         {
-            RuntimeTypeHandle handle = instance.GetInterfaceImplementation(new RuntimeTypeHandle(new EETypePtr(interfaceType)));
-            var implType = handle.GetEEType();
-
-            if (implType == null) {
-                // TODO: Make this more descriptive
-                throw new InvalidCastException();
-            }
-
-            if (!implType->IsInterface) {
-                throw new InvalidOperationException();
-            }
-
-            // TODO: this
-            var result = CachedInterface
-            IntPtr result = RuntimeImports.RhResolveDispatchOnType(implType, new EETypePtr(interfaceType), slot);
-            if (result == IntPtr.Zero) {
-                IDynamicCastableGetInterfaceImplementationFailure(instance, interfaceType, implType);
-            }
-
-            return result;
+            throw new NotImplementedException("IDynamicInterfaceCastable is not supported.");
         }
     }
 
