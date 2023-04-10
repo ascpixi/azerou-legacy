@@ -4,7 +4,9 @@
 include coreclr_macros.inc
 
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/AsmOffsets.h#L63
-OFFSETOF__InterfaceDispatchCell__m_pCache equ 8
+OFFSETOF__InterfaceDispatchCell__m_pCache       equ 8h
+
+OFFSETOF__InterfaceDispatchCache__m_rgEntries   equ 20h
 
 ; Stub dispatch routine for dispatch to a vtable slot
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L74
@@ -22,6 +24,16 @@ LEAF_ENTRY RhpVTableOffsetDispatch, _TEXT
 
     TAILJMP_RAX
 LEAF_END RhpVTableOffsetDispatch, _TEXT
+
+; Macro that generates code to check a single cache entry.
+; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L14
+CHECK_CACHE_ENTRY macro entry
+    NextLabel textequ @CatStr( Attempt, %entry+1 )
+    cmp     rax, [r11 + OFFSETOF__InterfaceDispatchCache__m_rgEntries + (entry * 16)]
+    jne     NextLabel
+    jmp     qword ptr [r11 + OFFSETOF__InterfaceDispatchCache__m_rgEntries + (entry * 16) + 8]
+    NextLabel:
+endm
 
 ; Macro that generates a stub consuming a cache with the given number of entries.
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L24
@@ -60,6 +72,9 @@ DEFINE_INTERFACE_DISPATCH_STUB 64
 ; Defined in CachedInterfaceDispatch.cs
 EXTERN RhpCidResolve : PROC
 
+; Defined in universal_transition.asm
+EXTERN RhpUniversalTransition_DebugStepTailCall : PROC
+
 ; Cache miss case, call the runtime to resolve the target and update the cache.
 ; Use universal transition helper to allow an exception to flow out of resolution
 ; https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime/amd64/StubDispatch.asm#L105
@@ -71,3 +86,4 @@ LEAF_ENTRY RhpInterfaceDispatchSlow, _TEXT
     jmp RhpUniversalTransition_DebugStepTailCall
 LEAF_END RhpInterfaceDispatchSlow, _TEXT
 
+END
