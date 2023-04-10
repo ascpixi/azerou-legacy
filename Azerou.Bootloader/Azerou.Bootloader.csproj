@@ -9,7 +9,6 @@
 
 	<PropertyGroup>
 		<NoStdLib>true</NoStdLib> <!-- Don't include the standard C# library -->
-		<NativeLib>Shared</NativeLib>
 		<NoConfig>true</NoConfig> <!-- https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/miscellaneous#noconfig -->
 		<RuntimeMetadataVersion>v4.0.30319</RuntimeMetadataVersion>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -51,8 +50,10 @@
 			<RuntimeHostConfigurationOption Remove="@(RuntimeHostConfigurationOption)" />
 		</ItemGroup>
 	</Target>
+	
 	<Import Project="..\Azerou.CoreLib\Azerou.CoreLib.projitems" Label="Shared" />
 	<Import Project="..\Azerou.Common\Azerou.Common.projitems" Label="Shared" />
+	
 	<ItemGroup>
 	  <None Remove="readme.md" />
 	</ItemGroup>
