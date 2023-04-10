@@ -118,13 +118,31 @@ namespace System.Runtime.CompilerServices
         /// </summary>
         /// <typeparam name="T">The elemental type of the managed pointer.</typeparam>
         /// <returns>A null managed pointer to a value of type <typeparamref name="T"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ref T NullRef<T>()
         {
             return ref AsRef<T>(null);
 
             // ldc.i4.0
             // conv.u
+            // ret
+        }
+
+        /// <summary>
+        /// Determines if a given managed pointer to a value of type <typeparamref name="T"/> is a null reference.
+        /// </summary>
+        /// <returns>
+        /// <see langword="true"/> if source is a <see langword="null"/> reference; otherwise, <see langword="false"/>.
+        /// </returns>
+        [Intrinsic, MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool IsNullRef<T>(ref T source)
+        {
+            return AsPointer(ref source) == null;
+
+            // ldarg.0
+            // ldc.i4.0
+            // conv.u
+            // ceq
             // ret
         }
 
