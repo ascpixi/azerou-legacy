@@ -12,7 +12,5 @@ namespace System.Runtime.InteropServices
         public MarshalDirectiveException() : base("Marshaling directives are invalid.") { }
 
         public MarshalDirectiveException(string? message) : base(message) { }
-
-        public MarshalDirectiveException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

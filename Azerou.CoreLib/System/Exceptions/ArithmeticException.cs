@@ -9,7 +9,5 @@
         public ArithmeticException() : base("An error has occured while calculating an arithmethic expression.") { }
 
         public ArithmeticException(string? message) : base(message) { }
-
-        public ArithmeticException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

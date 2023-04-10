@@ -13,7 +13,7 @@ namespace System
     // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/System.Private.CoreLib/src/System/Exception.NativeAot.cs#L13
     public class Exception
     {
-        internal string? _message;
+        string? message;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Exception"/> class.
@@ -28,13 +28,13 @@ namespace System
         /// <param name="message">The message that describes the error.</param>
         public Exception(string? message)  : this()
         {
-            _message = message;
+            this.message = message;
         }
 
         /// <summary>
         /// Gets a message that describes the current exception.
         /// </summary>
-        public virtual string Message => _message ?? "";
+        public virtual string Message => message ?? "";
 
         /// <summary>
         /// Creates and returns a string representation of the current exception.
@@ -45,9 +45,9 @@ namespace System
             var sb = new StringBuilder();
             sb.Append("System.Exception");
 
-            if (_message != null) {
+            if (message != null) {
                 sb.Append(": ");
-                sb.Append(_message);
+                sb.Append(message);
             }
 
             return sb.ToString();

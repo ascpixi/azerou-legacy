@@ -1,7 +1,5 @@
 ﻿namespace System
 {
-    #region Member Access Related
-
     /// <summary>
     /// The exception that is thrown when there is an attempt to dynamically access a method that does not exist.
     /// </summary>
@@ -11,7 +9,5 @@
         public MissingMethodException() : base("Attempted to access a missing method.") { }
 
         public MissingMethodException(string? message) : base(message) { }
-
-        public MissingMethodException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

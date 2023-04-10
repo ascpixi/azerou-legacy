@@ -9,7 +9,5 @@
         public SystemException() : base("An unknown SystemException has occured.") { }
 
         public SystemException(string? message) : base(message) { }
-
-        public SystemException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

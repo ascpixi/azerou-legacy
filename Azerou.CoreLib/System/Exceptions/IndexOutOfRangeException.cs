@@ -13,7 +13,5 @@
 
         public IndexOutOfRangeException(string? message) : base(message) { }
 
-        public IndexOutOfRangeException(string? message, Exception? innerException) : base(message, innerException) { }
-
     }
 }

@@ -9,7 +9,5 @@
         public EntryPointNotFoundException() : base("Entry point was not found.") { }
 
         public EntryPointNotFoundException(string? message) : base(message) { }
-
-        public EntryPointNotFoundException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

@@ -9,7 +9,5 @@
         public BadImageFormatException() : base("Format of the executable or library is invalid.") { }
 
         public BadImageFormatException(string? message) : base(message) { }
-
-        public BadImageFormatException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

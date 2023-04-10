@@ -9,7 +9,5 @@
         public InvalidProgramException() : base("Common Language Runtime detected an invalid program.") { }
 
         public InvalidProgramException(string? message) : base(message) { }
-
-        public InvalidProgramException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

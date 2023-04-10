@@ -12,7 +12,5 @@ namespace System.IO
         public FileNotFoundException() : base("Unable to find the specified file.") { }
 
         public FileNotFoundException(string? message) : base(message) { }
-
-        public FileNotFoundException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

@@ -11,7 +11,5 @@
         public ArgumentNullException(string? paramName) : base("The argument '" + paramName + "' cannot be null.", paramName) { }
 
         public ArgumentNullException(string? paramName, string? message) : base(message, paramName) { }
-
-        public ArgumentNullException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }

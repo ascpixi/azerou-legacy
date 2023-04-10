@@ -9,7 +9,5 @@
         public DataMisalignedException() : base("A datatype misalignment was detected in a load or store instruction.") { }
 
         public DataMisalignedException(string? message) : base(message) { }
-
-        public DataMisalignedException(string? message, Exception? innerException) : base(message, innerException) { }
     }
 }
