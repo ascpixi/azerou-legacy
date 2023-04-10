@@ -1,4 +1,4 @@
-﻿using Azerou.Common.UEFI;
+﻿using Azerou.Bootloader.UEFI;
 using Internal.Runtime;
 using System;
 using System.Collections.Generic;

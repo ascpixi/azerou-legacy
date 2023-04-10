@@ -1,4 +1,4 @@
-﻿using Azerou.Common.UEFI;
+﻿using Azerou.Bootloader.UEFI;
 using System.Runtime.CompilerServices;
 
 namespace Azerou.Bootloader

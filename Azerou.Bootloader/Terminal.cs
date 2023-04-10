@@ -1,5 +1,5 @@
-﻿using Azerou.Common.UEFI;
-using Azerou.Common.UEFI.Protocols;
+﻿using Azerou.Bootloader.UEFI;
+using Azerou.Bootloader.UEFI.Protocols;
 using System;
 using System.Collections.Generic;
 using System.Text;

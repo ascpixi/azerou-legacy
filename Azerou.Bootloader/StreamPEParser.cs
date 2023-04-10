@@ -1,8 +1,8 @@
-﻿using Azerou.Common.UEFI;
-using Azerou.Common.UEFI.IO;
-using Azerou.Common.PE;
+﻿using Azerou.Common.PE;
 using System;
 using System.Collections.Generic;
+using Azerou.Bootloader.UEFI.IO;
+using Azerou.Bootloader.UEFI;
 
 namespace Azerou.Bootloader
 {

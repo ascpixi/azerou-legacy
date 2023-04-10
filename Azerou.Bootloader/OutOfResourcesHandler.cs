@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Azerou.Common.UEFI.Protocols;
+using Azerou.Bootloader.UEFI.Protocols;
 
 namespace Azerou.Bootloader
 {

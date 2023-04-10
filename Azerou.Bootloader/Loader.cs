@@ -1,6 +1,6 @@
-﻿using Azerou.Common.UEFI;
-using Azerou.Common.UEFI.IO;
-using Azerou.Common.UEFI.Protocols;
+﻿using Azerou.Bootloader.UEFI;
+using Azerou.Bootloader.UEFI.IO;
+using Azerou.Bootloader.UEFI.Protocols;
 using System.Runtime;
 using System.Runtime.CompilerServices;
 

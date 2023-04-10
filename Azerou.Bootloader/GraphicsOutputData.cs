@@ -1,10 +1,9 @@
-﻿using Azerou.Common.UEFI.Protocols;
-using Azerou.Common.UEFI;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using Azerou.Bootloader;
+using Azerou.Bootloader.UEFI;
+using Azerou.Bootloader.UEFI.Protocols;
 
-namespace Azerou
+namespace Azerou.Bootloader
 {
     /// <summary>
     /// A structure used to represent the data required for graphics output.
@@ -107,14 +106,16 @@ namespace Azerou
                     bestW = w;
                     bestH = h;
                     bestModeIdx = i;
-                } else if (bestW == w) {
+                }
+                else if (bestW == w) {
                     if (bestH < h) {
                         bestW = w;
                         bestH = h;
                         bestModeIdx = i;
-                    } else if (bestH == h) {
+                    }
+                    else if (bestH == h) {
                         // prefer RGB over BGR/masked
-                        if(bestModeFormat != EFIGraphicsPixelFormat.PixelRGBR8BitPerColor &&
+                        if (bestModeFormat != EFIGraphicsPixelFormat.PixelRGBR8BitPerColor &&
                            mode->Info->PixelFormat == EFIGraphicsPixelFormat.PixelRGBR8BitPerColor
                         ) {
                             bestModeIdx = i;
@@ -146,7 +147,7 @@ namespace Azerou
                         Debug.LogError("SetMode(%s) reported that the device does not support the mode, while it previously reported it in the mode list.", bestModeIdx);
                         return EFIStatus.Unsupported;
                     default:
-                        Debug.LogError("An unrecognized error 0x%x has occured. Your firmware might be incompatible or out-of-date.",(ulong)status);
+                        Debug.LogError("An unrecognized error 0x%x has occured. Your firmware might be incompatible or out-of-date.", (ulong)status);
                         return EFIStatus.Unsupported;
                 }
             }
@@ -165,7 +166,7 @@ namespace Azerou
             };
 
             status = efiBoot->CloseProtocol(gopHandles[0], in EFIGraphicsOutputProtocol.Guid, imageHandle, EFIHandle.Zero);
-            if(status != EFIStatus.Success) {
+            if (status != EFIStatus.Success) {
                 switch (status) {
                     case EFIStatus.InvalidParameter:
                         fixed (EFIGuid* guidPtr = &EFIGraphicsOutputProtocol.Guid) {

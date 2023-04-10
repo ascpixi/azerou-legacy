@@ -1,5 +1,5 @@
 ﻿using Azerou.Bootloader;
-using Azerou.Common.UEFI;
+using Azerou.Bootloader.UEFI;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -21,6 +21,9 @@ internal static unsafe class Platform
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ZeroMemory(IntPtr dst, ulong size) => memzero(dst.pointer, size);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void FillMemory(void* dst, byte c, ulong size) => memset(dst, c, size);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void CopyMemory(void* src, void* dst, ulong size) => memcpy(src, dst, size);
