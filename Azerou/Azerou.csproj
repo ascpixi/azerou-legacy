@@ -31,7 +31,9 @@
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<PublishAot>true</PublishAot> <!-- Specify that this project is compiled ahead-of-time (no JIT) -->
 		<Optimize Condition="'$(Configuration)'=='Release'">true</Optimize>
-		<DefineConstants>$(DefineConstants);BINARY_FORMAT_PE;ARCH_AMD64;GC_IMPLEMENTED;ARC_SMR_$(ArcMemoryBackend)</DefineConstants>
+		<DefineConstants>$(DefineConstants);BINARY_FORMAT_PE;ARCH_AMD64</DefineConstants>
+		<DefineConstants>$(DefineConstants);GC_IMPLEMENTED;THREADING_IMPLEMENTED</DefineConstants>
+		<DefineConstants>$(DefineConstants);ARC_SMR_$(ArcMemoryBackend)</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup>
