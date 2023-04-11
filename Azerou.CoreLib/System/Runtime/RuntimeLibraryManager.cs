@@ -6,8 +6,6 @@ using System.Diagnostics;
 using System.Runtime.ExceptionHandling;
 using System.Runtime.NAOT;
 using Azerou.Common.PE;
-using System.Runtime.NAOT.PE;
-using Azerou.Memory;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -36,7 +34,7 @@ namespace System.Runtime
         /// </summary>
         public static unsafe void Initialize()
         {
-            var imageBase = (IntPtr)ExecutableInformation.ImageBase;
+            var imageBase = unchecked((IntPtr)ExecutableInformation.ImageBase);
 
             if (_currentImageBase == imageBase) {
                 Debug.LogWarning("Attempted to initialize the runtime while it's already initialized for the given image base. Ignoring the request.");
@@ -64,16 +62,14 @@ namespace System.Runtime
             InitializeModules(
                 imageBase,
                 modulePointers,
-                modulesSection->VirtualSize / (uint)sizeof(IntPtr),
-                (IntPtr*)0, // TODO: https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/Bootstrap/main.cpp#L122
-                0
+                modulesSection->VirtualSize / (uint)sizeof(IntPtr)
             );
         }
 
-        static unsafe void InitializeModules(IntPtr osModule, IntPtr* pModuleHeaders, uint count, IntPtr* pClasslibFunctions, uint nClasslibFunctions)
+        static unsafe void InitializeModules(IntPtr osModule, IntPtr* pModuleHeaders, uint count)
         {
             //RuntimeImports.RhpRegisterOsModule(osModule);
-            var modules = TypeManager.CreateTypeManagers(osModule, pModuleHeaders, count, pClasslibFunctions, nClasslibFunctions);
+            var modules = TypeManager.CreateTypeManagers(osModule, pModuleHeaders, count);
             object[] gcStaticBaseSpines = new object[count];
 
             for (int i = 0; i < modules.Length; i++) {
@@ -164,6 +160,8 @@ namespace System.Runtime
             }
         }
 
+        [DllImport("*")] static unsafe extern void RhpAssignRef(ref object address, object obj);
+
         private static unsafe object[] InitializeStatics(IntPtr gcStaticRegionStart, int length)
         {
             IntPtr gcStaticRegionEnd = (IntPtr)((byte*)gcStaticRegionStart + length);
@@ -200,12 +198,16 @@ namespace System.Runtime
                         // It actually has all GC fields including non-preinitialized fields and we simply copy over the
                         // entire blob to this object, overwriting everything.
                         IntPtr pPreInitDataAddr = *(pBlock + 1);
-                        RuntimeImports.RhBulkMoveWithWriteBarrier(ref obj.GetRawData(), ref *(byte*)pPreInitDataAddr, obj.GetRawDataSize());
+                        Platform.CopyMemory(
+                            Unsafe.AsPointer(ref obj.GetRawData()),
+                            &*(byte*)pPreInitDataAddr,
+                            obj.GetRawDataSize()
+                        );
                     }
 
                     // Call write barrier directly. Assigning object reference does a type check.
                     //Debug.Assert(currentBase < spine.Length);
-                    InternalCalls.RhpAssignRef(ref Unsafe.Add(ref rawSpineData, currentBase), obj);
+                    RhpAssignRef(ref Unsafe.Add(ref rawSpineData, currentBase), obj);
 
                     // Update the base pointer to point to the pinned object
                     *pBlock = *(IntPtr*)Unsafe.AsPointer(ref obj);
