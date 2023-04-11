@@ -10,12 +10,12 @@ namespace Azerou.Bootloader
     /// </summary>
     internal unsafe struct GraphicsOutputData
     {
-        void* frameBuffer;
-        ulong frameBufferSize;
-        uint width, height;
-        EFIGraphicsPixelFormat pixelFormat;
-        EFIPixelBitmask pixelBitmask;
-        uint pixelsPerScanline;
+        public void* FrameBuffer;
+        public ulong FrameBufferSize;
+        public uint Width, Height;
+        public EFIGraphicsPixelFormat PixelFormat;
+        public EFIPixelBitmask PixelBitmask;
+        public uint PixelsPerScanline;
 
         /// <summary>
         /// Initializes graphics through the UEFI Graphics Output Protocol (GOP), 
@@ -156,13 +156,13 @@ namespace Azerou.Bootloader
 
             graphicsData = new GraphicsOutputData()
             {
-                frameBuffer = (void*)selectedGopMode->FrameBufferBase,
-                frameBufferSize = selectedGopMode->FrameBufferSize,
-                width = selectedGopMode->Info->HorizontalResolution,
-                height = selectedGopMode->Info->VerticalResolution,
-                pixelFormat = selectedGopMode->Info->PixelFormat,
-                pixelBitmask = selectedGopMode->Info->PixelInformation,
-                pixelsPerScanline = selectedGopMode->Info->PixelsPerScanLine
+                FrameBuffer = (void*)selectedGopMode->FrameBufferBase,
+                FrameBufferSize = selectedGopMode->FrameBufferSize,
+                Width = selectedGopMode->Info->HorizontalResolution,
+                Height = selectedGopMode->Info->VerticalResolution,
+                PixelFormat = selectedGopMode->Info->PixelFormat,
+                PixelBitmask = selectedGopMode->Info->PixelInformation,
+                PixelsPerScanline = selectedGopMode->Info->PixelsPerScanLine
             };
 
             status = efiBoot->CloseProtocol(gopHandles[0], in EFIGraphicsOutputProtocol.Guid, imageHandle, EFIHandle.Zero);
