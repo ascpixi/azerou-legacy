@@ -30,6 +30,9 @@ namespace Azerou.Build
 
             [Option('p', "profile", HelpText = "The build profile to use. Either 'Debug' or 'Release'.", Default = "Debug")]
             public required string Profile { get; set; }
+
+            [Option("no-pkg", HelpText = "Omits packaging the project to an ISO file.")]
+            public required bool NoPackage { get; set; }
         }
 
         /// <summary>
@@ -101,6 +104,18 @@ namespace Azerou.Build
 
             CurrentTask = "dependencies";
             await Dependencies.ValidateAll();
+
+            if(!args.NoPackage) {
+                Dependencies.EnsureXorrisoInstalled();
+            } else {
+                if(args.ShouldRunAfterBuild) {
+                    Log.Error("Cannot run Azerou after building without running the package task.");
+                    Environment.Exit(1);
+                    return;
+                }
+
+                Log.Info("The package task has been omitted - no ISO file will be generated.");
+            }
 
             CurrentTask = "build:nativelib";
             BuildNativeLib(args);

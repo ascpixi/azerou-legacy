@@ -24,7 +24,6 @@ namespace Azerou.Build
         {
             EnsureDotnetExists();
             await EnsureMSBuildExists();
-            EnsureXorrisoInstalled();
         }
 
         public async static Task EnsureOVMFDownloaded()
@@ -185,7 +184,7 @@ namespace Azerou.Build
             }
         }
     
-        static void EnsureXorrisoInstalled()
+        public static void EnsureXorrisoInstalled()
         {
             if(!Platform.IsCallable("xorriso")) {
                 if (Platform.IsWindows) {
