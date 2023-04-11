@@ -13,7 +13,7 @@
 #define IDTE_TYPEATTR_KERNEL_INT (IDTE_TA_GATETYPE_INTERRUPT | IDTE_TA_DPL_0 | IDTE_TA_PRESENT)
 
 // Represents a Interrupt Descriptor Table entry.
-typedef struct {
+typedef struct IDTEntry {
 	// Bits 0..15 of the address of the entry point of the Interrupt Service Routine.
 	uint16_t base_low;
 
