@@ -16,7 +16,6 @@
     <MASM Include="src\interrupts.asm" />
     <MASM Include="src\intmath.asm" />
     <MASM Include="src\memory.asm" />
-    <MASM Include="src\simd.asm" />
     <MASM Include="src\x86.asm" />
     <MASM Include="src\universal_transition.asm" />
   </ItemGroup>
