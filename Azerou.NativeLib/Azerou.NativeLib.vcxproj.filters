@@ -1,51 +1,54 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-    <ItemGroup>
-        <Filter Include="Source Files">
-            <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-            <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-        </Filter>
-    </ItemGroup>
-    <ItemGroup>
-        <MASM Include="src\fmath.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-        <MASM Include="src\interrupts.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-        <MASM Include="src\intmath.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-        <MASM Include="src\memory.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-        <MASM Include="src\simd.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-        <MASM Include="src\x86.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-        <MASM Include="src\cid.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-        <MASM Include="src\universal_transition.asm">
-            <Filter>Source Files</Filter>
-        </MASM>
-    </ItemGroup>
-    <ItemGroup>
-        <ClCompile Include="src\interrupts.c">
-            <Filter>Source Files</Filter>
-        </ClCompile>
-        <ClCompile Include="src\io.c">
-            <Filter>Source Files</Filter>
-        </ClCompile>
-        <ClCompile Include="src\interlocked.c">
-            <Filter>Source Files</Filter>
-        </ClCompile>
-    </ItemGroup>
-    <ItemGroup>
-        <None Include="src\coreclr_macros.inc">
-            <Filter>Source Files</Filter>
-        </None>
-    </ItemGroup>
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="src\runtime">
+      <UniqueIdentifier>{dc617e56-a0cd-4837-b923-f6529427f28c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\common">
+      <UniqueIdentifier>{77079f30-9c19-4335-a5c4-f1176a562751}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="src\interrupts.asm">
+      <Filter>src</Filter>
+    </MASM>
+    <MASM Include="src\intmath.asm">
+      <Filter>src</Filter>
+    </MASM>
+    <MASM Include="src\x86.asm">
+      <Filter>src</Filter>
+    </MASM>
+    <MASM Include="src\cid.asm">
+      <Filter>src\runtime</Filter>
+    </MASM>
+    <MASM Include="src\universal_transition.asm">
+      <Filter>src\runtime</Filter>
+    </MASM>
+    <MASM Include="src\fmath.asm">
+      <Filter>src\common</Filter>
+    </MASM>
+    <MASM Include="src\memory.asm">
+      <Filter>src\common</Filter>
+    </MASM>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\interrupts.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\io.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\interlocked.c">
+      <Filter>src\runtime</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\coreclr_macros.inc">
+      <Filter>src\runtime</Filter>
+    </None>
+  </ItemGroup>
 </Project>
