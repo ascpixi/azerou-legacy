@@ -234,10 +234,12 @@ namespace System.Threading
         #region T
         private struct VolatileObject { public volatile object? Value; }
 
+#nullable disable
         /// <inheritdoc cref="Read(ref bool)"/>
         [Intrinsic]
-        public static T Read<T>(ref T location) where T : class? =>
+        public static T Read<T>(ref T location) where T : class =>
             Unsafe.As<T>(Unsafe.As<T, VolatileObject>(ref location).Value);
+#nullable restore
 
         /// <inheritdoc cref="Write(ref bool, bool)"/>
         [Intrinsic]
