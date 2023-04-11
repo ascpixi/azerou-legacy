@@ -2,6 +2,7 @@
 using Internal.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace System.Runtime
@@ -9,21 +10,13 @@ namespace System.Runtime
     // https://github.com/dotnet/runtime/blob/main/src/coreclr/nativeaot/Runtime.Base/src/System/Runtime/RuntimeExports.cs
     internal static class RuntimeExports
     {
-        // ReversePInvokeEnter
-        [RuntimeExport("RhpReversePInvoke2")]
-        static void RhpReversePInvoke2(IntPtr frame) { }
-
-        // ReversePInvokeExit
-        [RuntimeExport("RhpReversePInvokeReturn2")]
-        static void RhpReversePInvokeReturn2(IntPtr frame) { }
-
-        // PInvokeBegin
+        // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/tools/aot/ILCompiler.Compiler/Compiler/JitHelper.cs#L231
         [RuntimeExport("RhpPInvoke")]
-        static void RhpPinvoke(IntPtr frame) { }
+        static void RhpPInvoke(IntPtr frame) { } // PInvokeBegin
 
-        // PInvokeEnd
+        // https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/tools/aot/ILCompiler.Compiler/Compiler/JitHelper.cs#L234
         [RuntimeExport("RhpPInvokeReturn")]
-        static void RhpPinvokeReturn(IntPtr frame) { }
+        static void RhpPInvokeReturn(IntPtr frame) { } // PInvokeEnd
 
         internal static unsafe void SetEEType(IntPtr obj, EEType* type)
         {
@@ -118,8 +111,9 @@ namespace System.Runtime
             }
         }
 
+        // Simplified implementation of https://github.com/dotnet/runtime/blob/v7.0.2/src/coreclr/nativeaot/Runtime.Base/src/System/Runtime/TypeCast.cs#L44
         [RuntimeExport("RhTypeCast_IsInstanceOfClass")]
-        static unsafe object RhTypeCast_IsInstanceOfClass(EEType* pTargetType, object obj)
+        static unsafe object? RhTypeCast_IsInstanceOfClass(EEType* pTargetType, object obj)
         {
             if (obj == null)
                 return null;
