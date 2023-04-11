@@ -307,7 +307,6 @@ namespace Azerou.Hardware.Emit
         public void PopXMMRegisters()
         {
             // Pop all 8 registers
-
             for (int i = 7; i >= 0; i--) {
                 MoveUnalignedDoubleQuadword((XMMRegister)i, Register.RSP);
                 Add(Register.RSP, 16);
